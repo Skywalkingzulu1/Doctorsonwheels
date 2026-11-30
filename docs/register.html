@@ -176,6 +176,14 @@
                     throw new Error(data.detail || 'Registration failed');
                 }
 
+                const registered = await response.json().catch(() => ({}));
+                if (registered.requires_email_confirmation) {
+                    clearDraft();
+                    alert('Account created. Check your email to confirm it, then sign in.');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
                 // Auto-login to get token
                 try {
                     const formData = new URLSearchParams();

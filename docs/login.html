@@ -51,7 +51,8 @@
             Demo Patient: test3@test.com / pass
         </div>
         <div style="margin-top:1.5rem; font-size:0.9rem; color: #6b778c;">
-            Don't have an account? <a href="register.html" style="color: var(--primary); text-decoration: none; font-weight: 600;">Sign Up</a><br>Forgot password? <a href="forgot_password.html" style="color: var(--primary); text-decoration: none; font-weight: 600;">Reset it</a>
+            Don't have an account? <a href="register.html" style="color: var(--primary); text-decoration: none; font-weight: 600;">Sign Up</a><br>
+            Forgot your password? <a href="forgot_password.html" style="color: var(--primary); text-decoration: none; font-weight: 600;">Reset it</a>
         </div>
     </div>
 
@@ -72,12 +73,13 @@
                 if (draft.email) document.getElementById('email').value = draft.email;
             } catch (e) {}
         }
+        
         function clearDraft() {
             sessionStorage.removeItem(SESSION_KEY);
         }
         
         document.getElementById('email').addEventListener('input', saveDraft);
-        document.getElementById('email').addEventListener('dhange', saveDraft);
+        document.getElementById('email').addEventListener('change', saveDraft);
         
         restoreDraft();
         
@@ -93,7 +95,7 @@
                 
                 const res = await fetch(BASE_URL + '/api/auth/login', {
                     method: 'POST',
-                       body: formData
+                    body: formData
                 });
                 
                 const data = await res.json();
@@ -104,22 +106,22 @@
                 
                 // Check role for redirect
                 const userRes = await fetch(BASE_URL + '/api/auth/me', {
-                    headers:  { 'Authorization': 'Bearer ' + data.access_token }
+                    headers: { 'Authorization': 'Bearer ' + data.access_token }
                 });
                 const user = await userRes.json();
                 
                 if (user.role === 'ADMIN') {
-                   window.location.href = 'admin_live.html';
-                } else if (user.role ==='DOCTOR') {
+                    window.location.href = 'admin_live.html';
+                } else if (user.role === 'DOCTOR') {
                     window.location.href = 'doctor_dashboard.html';
                 } else {
-                    window.location.href ='patient_dashboard.html';
+                    window.location.href = 'patient_dashboard.html';
                 }
             } catch (err) {
                 errorDiv.textContent = err.message;
                 errorDiv.style.display = 'block';
             }
         };
-   </script>
+    </script>
 </body>
 </html>

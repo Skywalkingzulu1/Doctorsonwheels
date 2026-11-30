@@ -12,12 +12,17 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
 // Direct Client-Side Supabase API Emulator
 (function() {
     let supabaseClient = null;
+    let authClient = null;
+
+    // The data client must never own the stored session: table calls keep running
+    // with the anon key exactly as before. Identity lives on authClient (below).
+    const DATA_CLIENT_OPTS = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
 
     // Load Supabase script dynamically if not present
     async function ensureSupabaseLoaded() {
         if (window.supabase) {
             if (!supabaseClient) {
-                supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+                supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY, DATA_CLIENT_OPTS);
             }
             return supabaseClient;
         }
@@ -25,13 +30,25 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
             const script = document.createElement('script');
             script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
             script.onload = () => {
-                supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+                supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY, DATA_CLIENT_OPTS);
                 console.log('Supabase client-side adapter initialized.');
                 resolve(supabaseClient);
             };
             script.onerror = reject;
             document.head.appendChild(script);
         });
+    }
+
+    // Supabase Auth (GoTrue) client: the only thing that can prove an identity.
+    // It owns the persisted session; the data client above deliberately does not.
+    async function ensureAuthClient() {
+        await ensureSupabaseLoaded();
+        if (!authClient) {
+            authClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY, {
+                auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+            });
+        }
+        return authClient;
     }
 
     // Capture standard API endpoints and emulate them using client-side Supabase
@@ -73,7 +90,23 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
                 let { data: maxIdData } = await supabase.from('Profiles').select('id').order('id', { ascending: false }).limit(1);
                 const nextId = (maxIdData && maxIdData.length > 0) ? (Number(maxIdData[0].id) + 1) : 1;
 
-                // Create profile record in Supabase Database (bypassing GoTrue Auth rate limits)
+                // The password is now set in Supabase Auth; the profile row alone is not a login.
+                const password = (body.password || '').trim();
+                if (password.length < 6) {
+                    return new Response(JSON.stringify({ detail: 'Password must be at least 6 characters' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+                }
+
+                const authClient = await ensureAuthClient();
+                const { data: signUpData, error: signUpError } = await authClient.auth.signUp({
+                    email,
+                    password,
+                    options: { data: { name, role } }
+                });
+                if (signUpError) {
+                    return new Response(JSON.stringify({ detail: signUpError.message }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+                }
+
+                // Create the profile record in the Profiles table
                 const { data: profile, error: pError } = await supabase
                     .from('Profiles')
                     .insert({
@@ -119,7 +152,8 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
                     email: profile.email,
                     name: profile.name,
                     role: profile.role,
-                    credits: profile.credits
+                    credits: profile.credits,
+                    requires_email_confirmation: !signUpData.session
                 }), { status: 200, headers: { 'Content-Type': 'application/json' } });
             }
 
@@ -144,77 +178,40 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
                     }
                 }
 
-                // Support mapping old domains to bypass Supabase blacklist constraints
+                // Legacy demo aliases map onto the real Supabase Auth accounts
                 let originalEmail = email;
                 if (email === 'test3@test.com') email = 'test3@sbtiinnovation.co.za';
                 if (email === 'sam@docmail.com') email = 'sam@sbtiinnovation.co.za';
 
-                // Check if profile exists in Profiles table
-                console.log("Checking profile in database for email:", email);
-                let { data: profile, error: selError } = await supabase.from('Profiles').select('*').eq('email', email).single();
-                if (selError) {
-                    console.log("Profile selection error (expected if new user):", selError);
+                if (!email || !password) {
+                    return new Response(JSON.stringify({ detail: 'Email and password are required' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
                 }
-                
-                // If profile doesn't exist (e.g. demo accounts on a new DB instance), create it on-the-fly
+
+                // Verify the password against Supabase Auth. This is the only path to a
+                // session; there is deliberately no branch that accepts any password.
+                const authClient = await ensureAuthClient();
+                const { data: signInData, error: signInError } = await authClient.auth.signInWithPassword({ email, password });
+                if (signInError || !signInData || !signInData.session) {
+                    const message = signInError && /not confirmed/i.test(signInError.message)
+                        ? 'Please confirm your email address before signing in.'
+                        : 'Incorrect email or password';
+                    return new Response(JSON.stringify({ detail: message }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+                }
+
+                // The profile row carries role and credits. Accounts are created by
+                // register (or scripts/provision-auth-users.mjs), never by login.
+                const { data: profile } = await supabase.from('Profiles').select('*').eq('email', email).single();
                 if (!profile) {
-                    console.log("Profile not found. Creating on-the-fly for email:", email);
-                    const role = email.includes('admin') ? 'ADMIN' :
-                                 (email.includes('doc') || email.includes('sam')) ? 'DOCTOR' : 'PATIENT';
-                    const name = role === 'ADMIN' ? 'Administrator' :
-                                 role === 'DOCTOR' ? 'Dr. Sam' : 'Demo Patient';
-                    
-                    // Query max ID to avoid sequence desynchronization duplicate key violations
-                    let { data: maxIdData } = await supabase.from('Profiles').select('id').order('id', { ascending: false }).limit(1);
-                    const nextId = (maxIdData && maxIdData.length > 0) ? (Number(maxIdData[0].id) + 1) : 1;
-
-                    const { data: newProfile, error: insError } = await supabase.from('Profiles').insert({
-                        id: nextId,
-                        email,
-                        name,
-                        role,
-                        credits: 0
-                    }).select().single();
-                    
-                    if (insError) {
-                        console.error("Profile on-the-fly insert error:", insError);
-                        throw new Error("Failed to auto-create profile: " + insError.message);
-                    }
-                    profile = newProfile;
-
-                    if (role === 'DOCTOR' && profile) {
-                        let { data: maxDocIdData } = await supabase.from('Doctors').select('id').order('id', { ascending: false }).limit(1);
-                        const nextDocId = (maxDocIdData && maxDocIdData.length > 0) ? (Number(maxDocIdData[0].id) + 1) : 1;
-
-                        const { error: docInsError } = await supabase.from('Doctors').insert({
-                            id: nextDocId,
-                            user_id: profile.id,
-                            name,
-                            specialty: 'Cardiologist',
-                            area: 'Sandton, JHB',
-                            consultation_fee: 800,
-                            is_available: true,
-                            verification_status: 'pending',
-                            profile_completed: true,
-                            is_online: true,
-                            gig_mode_enabled: true
-                        });
-                        if (docInsError) {
-                            console.error("Doctor on-the-fly insert error:", docInsError);
-                        }
-                    }
+                    await authClient.auth.signOut();
+                    return new Response(JSON.stringify({ detail: 'This account has no Doctors on Wheels profile. Please contact support.' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
                 }
 
-                if (!profile) {
-                    throw new Error("Could not retrieve or create user profile in database.");
-                }
-
-                // Emulate token and bypass GoTrue Auth entirely to avoid rate-limiting
-                const mockAccessToken = `mock_token_for_${email}`;
+                // Read by the data endpoints below, which resolve the current user by email.
                 localStorage.setItem('emulated_user_email', email);
+                localStorage.setItem('token', signInData.session.access_token);
 
                 return new Response(JSON.stringify({
-                    access_token: mockAccessToken,
+                    access_token: signInData.session.access_token,
                     token_type: 'bearer',
                     user: {
                         id: profile.id,
@@ -228,19 +225,34 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
             }
 
             if (path === '/api/auth/me' && method === 'GET') {
-                const emulatedEmail = localStorage.getItem('emulated_user_email');
-                if (!emulatedEmail) {
+                const authClient = await ensureAuthClient();
+
+                let bearer = null;
+                const headers = init && init.headers;
+                if (headers) {
+                    if (typeof headers.get === 'function') bearer = headers.get('Authorization');
+                    else bearer = headers['Authorization'] || headers['authorization'];
+                }
+                const token = bearer && bearer.toLowerCase().startsWith('bearer ') ? bearer.slice(7) : null;
+
+                const { data: userData, error: userError } = token
+                    ? await authClient.auth.getUser(token)
+                    : await authClient.auth.getUser();
+                if (userError || !userData || !userData.user) {
                     return new Response(JSON.stringify({ detail: 'Session expired' }), { status: 401, headers: { 'Content-Type': 'application/json' } });
                 }
 
-                let { data: profile } = await supabase.from('Profiles').select('*').eq('email', emulatedEmail).single();
+                const sessionEmail = userData.user.email;
+                localStorage.setItem('emulated_user_email', sessionEmail);
+
+                let { data: profile } = await supabase.from('Profiles').select('*').eq('email', sessionEmail).single();
                 if (!profile) {
                     return new Response(JSON.stringify({ detail: 'Profile not found' }), { status: 404, headers: { 'Content-Type': 'application/json' } });
                 }
 
                 // Match original login expectations
-                const displayEmail = emulatedEmail === 'test3@sbtiinnovation.co.za' ? 'test3@test.com' :
-                                     emulatedEmail === 'sam@sbtiinnovation.co.za' ? 'sam@docmail.com' : emulatedEmail;
+                const displayEmail = sessionEmail === 'test3@sbtiinnovation.co.za' ? 'test3@test.com' :
+                                     sessionEmail === 'sam@sbtiinnovation.co.za' ? 'sam@docmail.com' : sessionEmail;
 
                 return new Response(JSON.stringify({
                     id: profile.id,
@@ -254,6 +266,13 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
 
             if (path === '/api/auth/logout' && method === 'POST') {
                 localStorage.removeItem('emulated_user_email');
+                localStorage.removeItem('token');
+                try {
+                    const authClient = await ensureAuthClient();
+                    await authClient.auth.signOut();
+                } catch (e) {
+                    console.warn('Sign-out failed:', e && e.message);
+                }
                 return new Response(JSON.stringify({ message: 'Logged out successfully' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
             }
 
