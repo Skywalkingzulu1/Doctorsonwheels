@@ -88,6 +88,27 @@ The agents run as background tasks within the FastAPI app. They are initialized 
 - Safe-guarding payments.
 - AI-driven medical assistance.
 
+## 🔐 Authentication
+
+Sign-in is verified by Supabase Auth. `docs/config.js` calls `signInWithPassword` and
+only reads the profile after the password checks out, so a wrong password is rejected
+before any user data is loaded.
+
+Profiles created before this change need a matching Supabase Auth account. After the
+change is deployed, run the one-time provisioning script with your `service_role` key:
+
+```bash
+SUPABASE_URL="https://<project-ref>.supabase.co" \
+SUPABASE_SERVICE_ROLE_KEY="<service_role key>" \
+node scripts/provision-auth-users.mjs --invite
+```
+
+Then add `https://docsonwheels.co.za/reset_password.html` under Supabase →
+Authentication → URL Configuration → Redirect URLs, so the "Forgot password" and
+invite emails land on the reset page. Reset and invite emails also need SMTP
+configured (Authentication → Emails); the built-in sender is rate limited and only
+delivers to team addresses.
+
 ## 📂 Project Structure
 
 - `api/`: FastAPI route handlers.
