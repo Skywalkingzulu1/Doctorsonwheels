@@ -61,6 +61,9 @@
         .auth-card p{color:var(--text-light);margin-bottom:2rem;text-align:center}
         .auth-card input{width:100%;padding:0.8rem;margin-bottom:1rem;border:1px solid var(--border);border-radius:8px}
         .auth-card button{width:100%;padding:1rem;background:var(--primary);color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer}
+        .forgot-link{display:block;text-align:right;margin:-0.4rem 0 1rem;font-size:0.9rem}
+        .forgot-link a{color:var(--primary);text-decoration:none;font-weight:600}
+        .forgot-link a:hover{text-decoration:underline}
         .hidden{display:none}
         .empty{text-align:center;padding:2rem;color:var(--text-light)}
         .table{width:100%;border-collapse:collapse}
@@ -123,6 +126,9 @@
             <form id="authForm">
                 <input type="email" id="authEmail" placeholder="Email Address" required autocomplete="email">
                 <input type="password" id="authPassword" placeholder="Password" required autocomplete="current-password">
+                <div class="forgot-link" style="display:block;text-align:right;margin:-0.4rem 0 1rem;font-size:0.9rem">
+                    <a href="forgot_password.html" style="color:var(--primary);text-decoration:none;font-weight:600">Forgot password?</a>
+                </div>
                 <button type="submit">Login</button>
             </form>
             <div style="margin-top:1.5rem; text-align:center; font-size:0.9rem; color:var(--text-light)">
@@ -573,8 +579,7 @@
         }
     };
 
-    function showApp(user) {
-        if (user) currentUser = user;
+    function showApp() {
         document.getElementById('splashScreen').classList.add('hidden');
         document.getElementById('authPage').classList.add('hidden');
         document.getElementById('appPage').classList.remove('hidden');
@@ -647,15 +652,23 @@
             return;
         }
 
-        // LOCAL TESTING ONLY: skip authentication, load app with mock user
-        const mockUser = {
-            name: 'Test User',
-            credits: 1000,
-            inconvenience_discount_active: false
-        };
-        showApp(mockUser);
+        if (authToken) {
+            try {
+                currentUser = await apiCall('/api/auth/me');
+                // Redirect ADMIN users to their dedicated dashboard
+                if (currentUser && currentUser.role === 'ADMIN') {
+                    window.location.href = 'admin_live.html';
+                    return;
+                }
+                showApp();
+            } catch (e) {
+                localStorage.removeItem('token');
+                document.getElementById('splashScreen').classList.add('hidden');
+            }
+        } else {
+            document.getElementById('splashScreen').classList.add('hidden');
+        }
     }
-    
     autoInit();
 
     async function loadDashboard() {
@@ -1080,3 +1093,4 @@
     </script>
 </body>
 </html>
+
