@@ -349,6 +349,178 @@
     let selectedTier = null;
     let selectedTipAmount = 0;
     let currentAppointmentForTip = null;
+    const LOCAL_DOCTORS_DATA = [
+      {
+        "id": 10,
+        "slug": "Drsamukeleluzulane",
+        "name": "Samukele Luzulane",
+        "specialty": "General Practitioner",
+        "area": "Sandton",
+        "bio": "Dr. Samukele Luzulane is a dedicated General Practitioner with extensive experience in primary healthcare. She provides comprehensive medical consultations, preventive care, and chronic disease management with a patient-centered approach.",
+        "photo_url": null,
+        "verification_status": "verified",
+        "is_nurse": false,
+        "is_online": true,
+        "quick_chat_price": 50,
+        "video_call_price": 400,
+        "full_consultation_price": 550,
+        "prescription_review_price": 80,
+        "report_analysis_price": 120
+      },
+      {
+        "id": 14,
+        "slug": "Drsam",
+        "name": "Sam",
+        "specialty": "General Practitioner",
+        "area": "Johannesburg",
+        "bio": "Dr. Sam is an experienced General Practitioner offering quality primary healthcare services. With a focus on patient education and preventive medicine, Dr. Sam provides thorough consultations for a wide range of medical conditions.",
+        "photo_url": null,
+        "verification_status": "verified",
+        "is_nurse": false,
+        "is_online": true,
+        "quick_chat_price": 50,
+        "video_call_price": 400,
+        "full_consultation_price": 550,
+        "prescription_review_price": 80,
+        "report_analysis_price": 120
+      },
+      {
+        "id": 15,
+        "slug": "Drlebitismatthewsraphotle",
+        "name": "Lebitsi Matthews Raphotle",
+        "specialty": "General Practitioner",
+        "area": "Johannesburg",
+        "bio": "Dr. Lebitsi Matthews Raphotle is a qualified General Practitioner committed to providing accessible and comprehensive healthcare. He offers expert medical consultations with a focus on evidence-based practice and patient wellbeing.",
+        "photo_url": null,
+        "verification_status": "basic",
+        "is_nurse": false,
+        "is_online": false,
+        "quick_chat_price": 50,
+        "video_call_price": 400,
+        "full_consultation_price": 550,
+        "prescription_review_price": 80,
+        "report_analysis_price": 120
+      },
+      {
+        "id": 16,
+        "slug": "Drmangopetumisomanaleng",
+        "name": "Mangope Tumiso Manaleng",
+        "specialty": "General Practitioner",
+        "area": "Pretoria",
+        "bio": "Dr. Mangope Tumiso Manaleng is a dedicated General Practitioner with a passion for community health. She provides thorough medical assessments, chronic disease management, and preventive care services to patients of all ages.",
+        "photo_url": null,
+        "verification_status": "basic",
+        "is_nurse": false,
+        "is_online": false,
+        "quick_chat_price": 50,
+        "video_call_price": 400,
+        "full_consultation_price": 550,
+        "prescription_review_price": 80,
+        "report_analysis_price": 120
+      },
+      {
+        "id": 17,
+        "slug": "Drtebogo",
+        "name": "Tebogo",
+        "specialty": "General Practitioner",
+        "area": "Johannesburg",
+        "bio": "Dr. Tebogo is a General Practitioner offering comprehensive primary healthcare services. With a patient-first approach, Dr. Tebogo provides expert medical consultations, health screenings, and personalized treatment plans.",
+        "photo_url": null,
+        "verification_status": "basic",
+        "is_nurse": false,
+        "is_online": false,
+        "quick_chat_price": 50,
+        "video_call_price": 400,
+        "full_consultation_price": 550,
+        "prescription_review_price": 80,
+        "report_analysis_price": 120
+      },
+      {
+        "id": 18,
+        "slug": "Drnothandondebele",
+        "name": "Nothando Ndebele",
+        "specialty": "General Practitioner",
+        "area": "Durban",
+        "bio": "Dr. Nothando Ndebele is a compassionate General Practitioner dedicated to delivering quality healthcare. She specializes in family medicine, women's health, and chronic condition management with a holistic approach to patient care.",
+        "photo_url": null,
+        "verification_status": "basic",
+        "is_nurse": false,
+        "is_online": false,
+        "quick_chat_price": 50,
+        "video_call_price": 400,
+        "full_consultation_price": 550,
+        "prescription_review_price": 80,
+        "report_analysis_price": 120
+      },
+      {
+        "id": 19,
+        "slug": "Drssessie",
+        "name": "Sessie",
+        "specialty": "General Practitioner",
+        "area": "Cape Town",
+        "bio": "Dr. Sessie is a General Practitioner providing comprehensive medical care with a focus on preventive health and patient education. She offers thorough consultations and personalized treatment plans for various medical conditions.",
+        "photo_url": null,
+        "verification_status": "basic",
+        "is_nurse": false,
+        "is_online": false,
+        "quick_chat_price": 50,
+        "video_call_price": 400,
+        "full_consultation_price": 550,
+        "prescription_review_price": 80,
+        "report_analysis_price": 120
+      },
+      {
+        "id": 20,
+        "slug": "Drmlalatebatsogerald",
+        "name": "Mlala Tebatso Gerald",
+        "specialty": "General Practitioner",
+        "area": "Polokwane",
+        "bio": "Dr. Mlala Tebatso Gerald is a General Practitioner committed to providing accessible healthcare services. He offers expert medical consultations, health assessments, and ongoing care management for acute and chronic conditions.",
+        "photo_url": null,
+        "verification_status": "basic",
+        "is_nurse": false,
+        "is_online": false,
+        "quick_chat_price": 50,
+        "video_call_price": 400,
+        "full_consultation_price": 550,
+        "prescription_review_price": 80,
+        "report_analysis_price": 120
+      },
+      {
+        "id": 21,
+        "slug": "Nursephilileshezi",
+        "name": "Philile Shezi",
+        "specialty": "Registered Nurse",
+        "area": "Johannesburg",
+        "bio": "Nurse Philile Shezi is a qualified Registered Nurse with extensive clinical experience. She provides professional nursing consultations, health assessments, wound care, chronic disease monitoring, and patient education services.",
+        "photo_url": null,
+        "verification_status": "basic",
+        "is_nurse": true,
+        "is_online": true,
+        "quick_chat_price": 250,
+        "video_call_price": 250,
+        "full_consultation_price": 250,
+        "prescription_review_price": 80,
+        "report_analysis_price": 120
+      },
+      {
+        "id": 22,
+        "slug": "Orthotistinolofatsengstanleymolotsi",
+        "name": "Inolofatseng Stanley Molotsi",
+        "specialty": "Orthotist",
+        "area": "Rustenburg",
+        "bio": "Inolofatseng Stanley Molotsi is a certified Orthotist specializing in the design, fabrication, and fitting of orthotic devices. He provides expert assessment and custom orthotic solutions for musculoskeletal conditions, rehabilitation, and mobility support.",
+        "photo_url": null,
+        "verification_status": "basic",
+        "is_nurse": false,
+        "is_online": true,
+        "quick_chat_price": 50,
+        "video_call_price": 400,
+        "full_consultation_price": 550,
+        "prescription_review_price": 80,
+        "report_analysis_price": 120
+      }
+    ];
 
     const serviceTiers = [
         { id: 'QUICK_CHAT', name: 'Nurse Consultation', desc: '30 minutes - Consultation with a Registered Nurse', base: 450 },
@@ -401,14 +573,15 @@
         }
     };
 
-    function showApp() {
+    function showApp(user) {
+        if (user) currentUser = user;
         document.getElementById('splashScreen').classList.add('hidden');
         document.getElementById('authPage').classList.add('hidden');
         document.getElementById('appPage').classList.remove('hidden');
         document.getElementById('userName').textContent = currentUser.name;
         updateCreditsDisplay();
         checkDiscount();
-        loadDashboard();
+        loadDashboard().catch(() => {});
         loadDoctors();
     }
 
@@ -463,7 +636,7 @@
         if (window.innerWidth > 768) closeMobileMenu();
     });
 
-    // Auto-init on load
+    // Auto-init on load (LOCAL TESTING: auth bypassed)
     async function autoInit() {
         const urlParams = new URLSearchParams(window.location.search);
         const paymentSuccess = urlParams.get('payment') === 'success';
@@ -474,22 +647,13 @@
             return;
         }
 
-        if (authToken) {
-            try {
-                currentUser = await apiCall('/api/auth/me');
-                // Redirect ADMIN users to their dedicated dashboard
-                if (currentUser && currentUser.role === 'ADMIN') {
-                    window.location.href = 'admin_live.html';
-                    return;
-                }
-                showApp();
-            } catch (e) {
-                localStorage.removeItem('token');
-                document.getElementById('splashScreen').classList.add('hidden');
-            }
-        } else {
-            document.getElementById('splashScreen').classList.add('hidden');
-        }
+        // LOCAL TESTING ONLY: skip authentication, load app with mock user
+        const mockUser = {
+            name: 'Test User',
+            credits: 1000,
+            inconvenience_discount_active: false
+        };
+        showApp(mockUser);
     }
     
     autoInit();
@@ -502,24 +666,28 @@
         document.getElementById('apptBadge').textContent = appts.length;
     }
 
-    async function loadDoctors() {
+    function loadDoctors() {
         const onlineOnly = document.getElementById('onlineOnly').checked;
-        const url = onlineOnly ? '/api/doctors?online_only=true' : '/api/doctors';
-        const doctors = await apiCall(url);
+        let doctors = LOCAL_DOCTORS_DATA;
+        if (onlineOnly) {
+            doctors = doctors.filter(d => d.is_online !== false);
+        }
         const grid = document.getElementById('doctorsGrid');
         if (!doctors.length) { grid.innerHTML = '<div class="empty">No doctors found</div>'; return; }
-        
+
         grid.innerHTML = doctors.map(d => {
             let badge = '';
-            if (d.name === 'Dr. Sam' || d.name === 'Sam' || d.verification_status === 'verified') {
-                badge = '<span class="online-badge" style="background:#36b37e">★ Verified</span>';
+            if (d.is_nurse) {
+                badge = '<span class="online-badge" style="background:#36b37e">Nurse</span>';
+            } else if (d.specialty && d.specialty.toLowerCase().includes('orthotist')) {
+                badge = '<span class="offline-badge" style="background:#ff5630;color:#fff">Orthotist</span>';
             } else {
-                badge = '<span class="offline-badge" style="background:#6b778c;color:#fff"><i class="fas fa-clock"></i> Pending</span>';
+                badge = '<span class="online-badge" style="background:#0052cc;color:#fff">Doctor</span>';
             }
-            
+
             const isOnline = d.is_online !== false;
             const statusBadge = isOnline ? '<span class="online-badge"><i class="fas fa-circle" style="font-size:0.5rem"></i> Online</span>' : '<span class="offline-badge">Offline</span>';
-            
+
             const minPrice = Math.min(
                 d.quick_chat_price || 50,
                 d.video_call_price || 800,
@@ -527,7 +695,7 @@
                 d.prescription_review_price || 80,
                 d.report_analysis_price || 120
             );
-            
+
             return '<div class="card">' +
                 '<div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:0.5rem">' +
                 '<div style="text-align:center;padding:1rem"><i class="fas fa-user-md" style="font-size:3rem;color:var(--text-light)"></i></div>' +
@@ -536,7 +704,7 @@
                 '<div><i class="fas fa-stethoscope"></i> ' + d.specialty + '</div>' +
                 '<div><i class="fas fa-map-marker-alt"></i> ' + d.area + '</div>' +
                 '<div style="margin-top:0.5rem;color:var(--primary);font-weight:600">From R' + minPrice + '</div>' +
-                '<button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="openBooking(' + d.id + ')">Book Now</button></div>';
+                '<div style="display:flex;gap:0.5rem;margin-top:1rem"><button class="btn btn-primary" style="flex:1" onclick="openBooking(' + d.id + ')">Book Now</button><a href="' + d.slug + '.html" class="btn btn-secondary btn-sm" style="flex:1">View Profile</a></div></div>';
         }).join('');
     }
 
@@ -550,7 +718,11 @@
 
     async function openBooking(doctorId) {
         try {
-            selectedDoctor = await apiCall('/api/doctors/' + doctorId);
+            selectedDoctor = LOCAL_DOCTORS_DATA.find(d => d.id === doctorId);
+            if (!selectedDoctor) {
+                alert('Doctor not found');
+                return;
+            }
 
             // Restore tier if we're returning from questionnaire
             const savedTierId = sessionStorage.getItem('pending_booking_tier_id');
@@ -576,27 +748,43 @@
         }
     }
 
+    function getTierBasePrice(tierId) {
+        const isNurse = (selectedDoctor.specialty && selectedDoctor.specialty.toLowerCase().includes('nurse')) ||
+                        (selectedDoctor.name && selectedDoctor.name.toLowerCase().includes('nurse'));
+        const priceKeys = {
+            QUICK_CHAT: 'quick_chat_price',
+            VIDEO_CALL: 'video_call_price',
+            FULL_CONSULTATION: 'full_consultation_price',
+            PRESCRIPTION_REVIEW: 'prescription_review_price',
+            REPORT_ANALYSIS: 'report_analysis_price'
+        };
+        const fallbacks = {
+            QUICK_CHAT: isNurse ? 250 : 50,
+            VIDEO_CALL: isNurse ? 250 : 400,
+            FULL_CONSULTATION: isNurse ? 250 : 550,
+            PRESCRIPTION_REVIEW: 80,
+            REPORT_ANALYSIS: 120
+        };
+        const key = priceKeys[tierId];
+        if (key && selectedDoctor[key] != null) {
+            return selectedDoctor[key];
+        }
+        return fallbacks[tierId];
+    }
+
     function updateServiceTiers() {
         const container = document.getElementById('serviceTiers');
         const multiplier = selectedDoctor.peak_pricing_multiplier || 1.0;
-        
-        const isNurse = (selectedDoctor.specialty && selectedDoctor.specialty.toLowerCase().includes('nurse')) || 
-                        (selectedDoctor.name && selectedDoctor.name.toLowerCase().includes('nurse'));
-        const docBasePrice = isNurse ? 450 : 800;
 
         container.innerHTML = serviceTiers.map(tier => {
-            let baseVal = tier.base;
-            if (tier.id === 'VIDEO_CALL' || tier.id === 'FULL_CONSULTATION') {
-                baseVal = docBasePrice;
-            }
-            const price = Math.round(baseVal * multiplier);
+            const price = Math.round(getTierBasePrice(tier.id) * multiplier);
             const selected = selectedTier && selectedTier.id === tier.id ? 'selected' : '';
             return '<div class="service-tier ' + selected + '" onclick="selectTier(\'' + tier.id + '\')">' +
                 '<span class="service-tier-name">' + tier.name + '</span>' +
                 '<span class="service-tier-price">R' + price + '</span>' +
                 '<div class="service-tier-desc">' + tier.desc + '</div></div>';
         }).join('');
-        
+
         updatePriceDisplay();
     }
 
@@ -607,25 +795,15 @@
 
     function updatePriceDisplay() {
         const multiplier = selectedDoctor.peak_pricing_multiplier || 1.0;
-        
-        const isNurse = (selectedDoctor.specialty && selectedDoctor.specialty.toLowerCase().includes('nurse')) || 
-                        (selectedDoctor.name && selectedDoctor.name.toLowerCase().includes('nurse'));
-        const docBasePrice = isNurse ? 450 : 800;
+        const price = Math.round(getTierBasePrice(selectedTier.id) * multiplier);
 
-        let baseVal = selectedTier.base;
-        if (selectedTier.id === 'VIDEO_CALL' || selectedTier.id === 'FULL_CONSULTATION') {
-            baseVal = docBasePrice;
-        }
-
-        let price = Math.round(baseVal * multiplier);
-        
         // Calculate Callout Fee
         const type = document.getElementById('bookingType').value;
         const distance = type === 'INPERSON' ? (Number(document.getElementById('bookingDistance').value) || 0) : 0;
         const calloutFee = distance * 30;
-        
+
         document.getElementById('basePrice').textContent = price;
-        
+
         // Show/hide callout fee
         const calloutLine = document.getElementById('calloutFeeLine');
         if (calloutFee > 0) {
@@ -634,7 +812,7 @@
         } else {
             calloutLine.style.display = 'none';
         }
-        
+
         // Handle discount
         let discount = 0;
         if (currentUser.inconvenience_discount_active) {
@@ -647,7 +825,7 @@
             document.getElementById('discountLine').style.display = 'none';
             document.getElementById('discountDisplay').style.display = 'none';
         }
-        
+
         const totalPrice = price + calloutFee - discount;
         document.getElementById('totalPrice').textContent = totalPrice;
     }
