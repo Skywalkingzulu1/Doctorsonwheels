@@ -103,6 +103,10 @@
     };
     const AREA_FALLBACK = 'Consultations are available online across South Africa, with in-person appointments where the provider can travel to you (a callout fee applies).';
 
+    function offersInPerson(doctor) {
+        return !!doctor && doctor.offers_in_person !== false;
+    }
+
     function tierPrice(doctor, tierId) {
         const configured = Number(doctor[TIER_PRICE_FIELDS[tierId]]);
         if (configured > 0) return configured;
@@ -130,8 +134,11 @@
         return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
-    function areaBlurb(area) {
+    function areaBlurb(area, doctor) {
         const key = String(area || '').toLowerCase().trim();
+        if (!offersInPerson(doctor)) {
+            return (key ? 'Patients in ' + area : 'Patients') + ' are seen by secure video consultation. There is no in-person or home-visit option to book with this provider.';
+        }
         if (!key) return AREA_FALLBACK;
         if (AREA_INFO[key]) return AREA_INFO[key];
         for (const city in AREA_INFO) {
@@ -201,14 +208,14 @@
         const area = escapeHtml(String(doctor.area || '').trim());
         const isOnline = doctor.is_online !== false;
         const bio = String(doctor.bio || '').trim();
-        const fees = Object.keys(TIER_PRICE_FIELDS).map(tierId =>
+        const fees = Object.keys(TIER_PRICE_FIELDS).filter(tierId => tierId !== 'FULL_CONSULTATION' || offersInPerson(doctor)).map(tierId =>
             '<li><span>' + TIER_LABELS[tierId][0] + '<span class="tier-desc">' + TIER_LABELS[tierId][1] + '</span></span>' +
             '<span class="amount">R' + tierPrice(doctor, tierId) + '</span></li>'
         ).join('');
 
         document.title = name + (specialty ? ' · ' + doctor.specialty : '') + (area ? ' · ' + area : '') + ' | Doctors on Wheels';
         const setMeta = (selector, value) => { const el = document.querySelector(selector); if (el) el.setAttribute('content', value); };
-        const summary = name + ' — ' + (doctor.specialty || 'healthcare provider') + (area ? ' serving ' + area : '') + '. Video from R' + tierPrice(doctor, 'VIDEO_CALL') + ', in-person from R' + tierPrice(doctor, 'FULL_CONSULTATION') + '.';
+        const summary = name + ' — ' + (doctor.specialty || 'healthcare provider') + (area ? ' serving ' + area : '') + '. Video consultations from R' + tierPrice(doctor, 'VIDEO_CALL') + (offersInPerson(doctor) ? ', in-person from R' + tierPrice(doctor, 'FULL_CONSULTATION') : ', video consultations only') + '.';
         setMeta('meta[name="description"]', summary);
         setMeta('meta[property="og:title"]', name + ' | Doctors on Wheels');
         setMeta('meta[property="og:description"]', summary);
@@ -247,7 +254,8 @@
             '<div class="card">' +
                 '<div class="section-note">Where patients are seen</div>' +
                 '<h2>' + (area ? 'Consulting in ' + area : 'Consulting online') + '</h2>' +
-                '<p>' + escapeHtml(areaBlurb(doctor.area)) + '</p>' +
+                '<p>' + escapeHtml(areaBlurb(doctor.area, doctor)) + '</p>' +
+
             '</div>' +
             '<div class="card">' +
                 '<h2>Fees</h2>' +

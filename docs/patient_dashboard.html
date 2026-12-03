@@ -377,6 +377,14 @@
         return TIER_FALLBACK_PRICES[tierId] || 0;
     }
 
+    function doctorOffersInPerson(doctor) {
+        return !!doctor && doctor.offers_in_person !== false;
+    }
+
+    function availableTiers(doctor) {
+        return serviceTiers.filter(tier => tier.id !== 'FULL_CONSULTATION' || doctorOffersInPerson(doctor));
+    }
+
     function providerName(doctor) {
         const name = String((doctor && doctor.name) || '').trim();
         const specialty = String((doctor && doctor.specialty) || '').toLowerCase();
@@ -557,7 +565,8 @@
             
             const videoPrice = tierPrice(d, 'VIDEO_CALL');
             const inPersonPrice = tierPrice(d, 'FULL_CONSULTATION');
-            const minPrice = Math.min(videoPrice, inPersonPrice);
+            const offersInPerson = doctorOffersInPerson(d);
+            const minPrice = offersInPerson ? Math.min(videoPrice, inPersonPrice) : videoPrice;
             
             return '<div class="card">' +
                 '<div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:0.5rem">' +
@@ -568,7 +577,7 @@
                 '<div style="color:var(--text-light)"><i class="fas fa-map-marker-alt"></i> ' + (String(d.area || '').trim() || 'Online consultation') + '</div>' +
                 '<div style="margin-top:0.7rem;display:flex;gap:0.5rem;flex-wrap:wrap">' +
                 '<span class="status status-scheduled">Video R' + videoPrice + '</span>' +
-                '<span class="status status-active">In-person R' + inPersonPrice + '</span>' +
+                (offersInPerson ? '<span class="status status-active">In-person R' + inPersonPrice + '</span>' : '<span class="status status-completed">Video only</span>') +
                 '</div>' +
                 '<div style="margin-top:0.5rem;color:var(--primary);font-weight:600">From R' + minPrice + '</div>' +
                 '<button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="openBooking(' + d.id + ')">Book Now</button>' +
@@ -596,11 +605,22 @@
 
             // Restore tier if we're returning from questionnaire
             const savedTierId = sessionStorage.getItem('pending_booking_tier_id');
-            selectedTier = savedTierId ? serviceTiers.find(t => t.id === savedTierId) : serviceTiers[0];
+            const tiers = availableTiers(selectedDoctor);
+            const restoredTier = savedTierId ? tiers.find(t => t.id === savedTierId) : null;
+            selectedTier = restoredTier || tiers[0];
 
             const docInfo = document.getElementById('bookingDoctorInfo');
             if (docInfo) {
                 docInfo.innerHTML = '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem"><h3>' + providerName(selectedDoctor) + '</h3>' + verificationBadge(selectedDoctor.verification_status) + '</div><div style="color:var(--text-light)">' + (selectedDoctor.specialty || 'General Practitioner') + ' - ' + (String(selectedDoctor.area || '').trim() || 'Online consultation') + '</div></div>';
+            }
+
+            const typeSelect = document.getElementById('bookingType');
+            if (typeSelect) {
+                const inPersonOption = typeSelect.querySelector('option[value="INPERSON"]');
+                const canInPerson = doctorOffersInPerson(selectedDoctor);
+                if (inPersonOption) inPersonOption.disabled = !canInPerson;
+                if (!canInPerson) typeSelect.value = 'VIDEO';
+                toggleLocationField();
             }
 
             updateServiceTiers();
@@ -622,7 +642,7 @@
         const container = document.getElementById('serviceTiers');
         const multiplier = selectedDoctor.peak_pricing_multiplier || 1.0;
 
-        container.innerHTML = serviceTiers.map(tier => {
+        container.innerHTML = availableTiers(selectedDoctor).map(tier => {
             const price = Math.round(tierPrice(selectedDoctor, tier.id) * multiplier);
             const selected = selectedTier && selectedTier.id === tier.id ? 'selected' : '';
             return '<div class="service-tier ' + selected + '" onclick="selectTier(\'' + tier.id + '\')">' +
