@@ -571,8 +571,15 @@
                 '<span class="status status-active">In-person R' + inPersonPrice + '</span>' +
                 '</div>' +
                 '<div style="margin-top:0.5rem;color:var(--primary);font-weight:600">From R' + minPrice + '</div>' +
-                '<button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="openBooking(' + d.id + ')">Book Now</button></div>';
+                '<button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="openBooking(' + d.id + ')">Book Now</button>' +
+                '<a href="doctor.html?id=' + d.id + '" target="_blank" rel="noopener" class="btn btn-secondary" style="width:100%;margin-top:0.5rem;justify-content:center;font-size:0.85rem"><i class="fas fa-share-alt"></i> Profile & share link</a></div>';
         }).join('');
+
+        const deepLinkDoctorId = new URLSearchParams(window.location.search).get('doctor');
+        if (deepLinkDoctorId && !loadDoctors.deepLinkHandled) {
+            loadDoctors.deepLinkHandled = true;
+            openBooking(deepLinkDoctorId);
+        }
     }
 
     function openQuestionnaire() {
