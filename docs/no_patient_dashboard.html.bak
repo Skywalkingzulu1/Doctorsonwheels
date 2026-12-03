@@ -20,7 +20,7 @@
         :root{--primary:#0052cc;--primary-dark:#0747a6;--secondary:#00a3bf;--accent:#36b37e;--warning:#ffab00;--danger:#de350b;--light:#f4f5f7;--white:#fff;--text:#172b4d;--text-light:#6b778c;--border:#dfe1e6}
         body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--light);color:var(--text);line-height:1.5}
         .app{display:flex;min-height:100vh}
-        .sidebar{width:260px;background:var(--white);border-right:1px solid var(--border);position:fixed;height:100vh;overflow-y:auto}
+        .sidebar{width:260px;background:var(--white);border-right:1px solid var(--border);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:1000}
         .sidebar-header{padding:1.5rem;border-bottom:1px solid var(--border)}
         .sidebar-header h1{font-size:1.3rem;color:var(--primary);font-weight:800}
         .sidebar-header h1 span{color:var(--secondary)}
@@ -84,7 +84,7 @@
 
           /* Splash Screen */
           .splash-screen{position:fixed;inset:0;background:linear-gradient(135deg,var(--primary-dark),var(--primary));display:flex;align-items:center;justify-content:center;z-index:9999;transition:opacity 0.3s ease}
-          .splash-screen.hidden{opacity:0;pointer-events:none}
+           .splash-screen.hidden{opacity:0;pointer-events:none;visibility:hidden}
           .splash-content{text-align:center;color:#fff}
           .splash-content i{font-size:4rem;margin-bottom:1rem;animation:pulse 1.5s ease-in-out infinite}
           .splash-content h2{font-size:1.8rem;margin-bottom:0.5rem}
@@ -101,6 +101,7 @@
               .main{margin-left:0}
               .stats{grid-template-columns:repeat(2,1fr)}
               .grid-2{grid-template-columns:1fr}
+              .credits-grid,.form-grid-2{grid-template-columns:1fr!important}
               .hamburger{display:flex !important}
           }
       </style>
@@ -211,7 +212,7 @@
                     </div>
                     <div class="card">
                         <div class="card-title">Add Funds (Rands)</div>
-                        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem">
+                        <div class="credits-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem">
                             <button class="btn btn-secondary" onclick="buyCredits(100)">R100</button>
                             <button class="btn btn-secondary" onclick="buyCredits(250)">R250</button>
                             <button class="btn btn-primary" onclick="buyCredits(500)">R500</button>
@@ -248,7 +249,7 @@
             </div>
             <div class="form-group hidden" id="distanceGroup">
                 <label class="form-label">Distance (km)</label>
-                <input type="number" id="bookingDistance" class="form-input" min="0" value="0" placeholder="Distance in km..." oninput="updatePriceDisplay()">
+                <input type="number" id="bookingDistance" class="form-input" min="0" value="" placeholder="Distance in km..." oninput="updatePriceDisplay()">
             </div>
 
             <div id="discountDisplay" style="color:var(--warning);margin:1rem 0;display:none">
@@ -260,10 +261,23 @@
                 <div id="calloutFeeLine" style="display:none;color:var(--text-light)"><span>Callout Fee:</span><span>R<span id="calloutFeePrice">0</span></span></div>
                 <div style="display:flex;justify-content:space-between;font-weight:700;margin-top:0.5rem;border-top:1px solid var(--border);padding-top:0.5rem"><span>Total:</span><span>R<span id="totalPrice">0</span></span></div>
                 <div style="display:flex;flex-direction:column;gap:0.8rem;padding-top:0.8rem;margin-top:0.8rem;border-top:1px solid var(--border)">
-                    <div style="font-weight:600;font-size:0.85rem;display:flex;align-items:center;gap:8px;color:var(--text)">
-                        <i class="fas fa-credit-card" style="color:var(--primary)"></i> Pay with Yoco Secure Checkout (Credit/Debit Card)
-                        <input type="radio" name="payMethod" id="payWithYoco" checked style="display:none">
-                    </div>
+                    <label style="font-weight:700;font-size:0.85rem;color:var(--text);margin-bottom:0.2rem">Choose Payment Flow:</label>
+                    <label style="font-size:0.85rem;display:flex;align-items:center;gap:10px;cursor:pointer;padding:8px 12px;background:white;border-radius:8px;border:1px solid var(--border)">
+                        <input type="radio" name="payMethod" id="payWithYoco" value="card" checked>
+                        <i class="fas fa-credit-card" style="color:var(--primary)"></i> <strong>Credit / Debit Card (Yoco)</strong>
+                    </label>
+                    <label style="font-size:0.85rem;display:flex;align-items:center;gap:10px;cursor:pointer;padding:8px 12px;background:white;border-radius:8px;border:1px solid var(--border)">
+                        <input type="radio" name="payMethod" id="payWithSpeedPoint" value="speedpoint">
+                        <i class="fas fa-cash-register" style="color:#e11d48"></i> <strong>SpeedPoint (Secure Card Pay)</strong>
+                    </label>
+                    <label style="font-size:0.85rem;display:flex;align-items:center;gap:10px;cursor:pointer;padding:8px 12px;background:white;border-radius:8px;border:1px solid var(--border)">
+                        <input type="radio" name="payMethod" id="payWithMedAid" value="medical_aid">
+                        <i class="fas fa-notes-medical" style="color:#0284c7"></i> <strong>Medical Aid Claim (Discovery, GEMS, etc.)</strong>
+                    </label>
+                     <label style="font-size:0.85rem;display:flex;align-items:center;gap:10px;cursor:pointer;padding:8px 12px;background:white;border-radius:8px;border:1px solid var(--border)">
+                        <input type="radio" name="payMethod" id="payWithStudentVoucher" value="student_voucher">
+                        <i class="fas fa-graduation-cap" style="color:#16a34a"></i> <strong>Student Voucher</strong>
+                    </label>
                 </div>
             </div>
             
@@ -273,7 +287,7 @@
                     <label class="form-label">Chief Complaint (Main Reason)</label>
                     <textarea id="triageReason" class="form-textarea" rows="2" placeholder="e.g. Severe headache, high fever"></textarea>
                 </div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                <div class="form-grid-2" style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
                     <div class="form-group">
                         <label class="form-label">Duration of Symptoms</label>
                         <input type="text" id="triageDuration" class="form-input" placeholder="e.g. 3 days">
@@ -456,7 +470,7 @@
         const apptId = urlParams.get('appt');
 
         if (paymentSuccess && apptId) {
-            window.location.href = `patient_questionnaire.html?appointment_id=${apptId}&return=index.html`;
+            window.location.href = `patient_questionnaire.html?appointment_id=${apptId}&return=patient_dashboard.html`;
             return;
         }
 
@@ -485,21 +499,31 @@
         document.getElementById('statAppointments').textContent = appts.length;
         document.getElementById('statCredits').textContent = 'R' + Number(currentUser.credits).toFixed(2);
         document.getElementById('statDoctors').textContent = doctors.length;
+        document.getElementById('apptBadge').textContent = appts.length;
     }
 
     async function loadDoctors() {
         const onlineOnly = document.getElementById('onlineOnly').checked;
-        const url = onlineOnly ? '/api/doctors?online_only=true' : '/api/doctors';
-        const doctors = await apiCall(url);
+        let doctors;
+        try {
+            const resp = await fetch('doctors-data.json');
+            if (!resp.ok) throw new Error('local fetch failed');
+            doctors = await resp.json();
+        } catch (e) {
+            const url = onlineOnly ? '/api/doctors?online_only=true' : '/api/doctors';
+            doctors = await apiCall(url);
+        }
         const grid = document.getElementById('doctorsGrid');
         if (!doctors.length) { grid.innerHTML = '<div class="empty">No doctors found</div>'; return; }
         
         grid.innerHTML = doctors.map(d => {
             let badge = '';
-            if (d.name === 'Dr. Sam' || d.name === 'Sam' || d.verification_status === 'verified') {
-                badge = '<span class="online-badge" style="background:#36b37e">★ Verified</span>';
+            if (d.is_nurse) {
+                badge = '<span class="online-badge" style="background:#36b37e">Nurse</span>';
+            } else if (d.specialty && d.specialty.toLowerCase().includes('orthotist')) {
+                badge = '<span class="offline-badge" style="background:#ff5630;color:#fff">Orthotist</span>';
             } else {
-                badge = '<span class="offline-badge" style="background:#6b778c;color:#fff"><i class="fas fa-clock"></i> Pending</span>';
+                badge = '<span class="online-badge" style="background:#0052cc;color:#fff">Doctor</span>';
             }
             
             const isOnline = d.is_online !== false;
@@ -660,7 +684,8 @@
         const type = document.getElementById('bookingType').value;
         const location = document.getElementById('bookingLocation').value;
         
-        const payMethod = document.querySelector('input[name="payMethod"]:checked')?.id;
+        const payMethodRadio = document.querySelector('input[name="payMethod"]:checked');
+        const chosenMethod = payMethodRadio ? payMethodRadio.value : 'card';
         
         // Collect Rich Triage Data
         const triageData = {
@@ -696,42 +721,41 @@
                     reason: reason || triageData.chief_complaint,
                     location: type === 'INPERSON' ? location : null,
                     distance_km: distance,
-                    payment_method: 'yoco',
+                    payment_method: chosenMethod,
                     triage_data: JSON.stringify(triageData)
                 })
             });
             
-            if (payMethod === 'payWithYoco') {
-                const multiplier = selectedDoctor.peak_pricing_multiplier || 1.0;
-                const isNurse = (selectedDoctor.specialty && selectedDoctor.specialty.toLowerCase().includes('nurse')) || 
-                                (selectedDoctor.name && selectedDoctor.name.toLowerCase().includes('nurse'));
-                const baseVal = (selectedTier.id === 'VIDEO_CALL' || selectedTier.id === 'FULL_CONSULTATION') ? (isNurse ? 450 : 800) : selectedTier.base;
-                const basePrice = Math.round(baseVal * multiplier);
-                const calloutFee = distance * 30;
-                
-                let discount = 0;
-                if (currentUser.inconvenience_discount_active) {
-                    discount = Math.min(currentUser.inconvenience_discount_amount, basePrice + calloutFee);
-                }
-                const totalCost = basePrice + calloutFee - discount;
+            const multiplier = selectedDoctor.peak_pricing_multiplier || 1.0;
+            const isNurse = (selectedDoctor.specialty && selectedDoctor.specialty.toLowerCase().includes('nurse')) || 
+                            (selectedDoctor.name && selectedDoctor.name.toLowerCase().includes('nurse'));
+            const baseVal = (selectedTier.id === 'VIDEO_CALL' || selectedTier.id === 'FULL_CONSULTATION') ? (isNurse ? 450 : 800) : selectedTier.base;
+            const basePrice = Math.round(baseVal * multiplier);
+            const calloutFee = distance * 30;
+            
+            let discount = 0;
+            if (currentUser.inconvenience_discount_active) {
+                discount = Math.min(currentUser.inconvenience_discount_amount, basePrice + calloutFee);
+            }
+            const totalCost = basePrice + calloutFee - discount;
 
-                // Initiate Yoco payment redirect
-                const yoco = await apiCall('/api/yoco/initiate', {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        appointment_id: appointment.id,
-                        amount_zar: totalCost
-                    })
-                });
+            // Initiate payment redirect with method parameter
+            const yoco = await apiCall('/api/yoco/initiate', {
+                method: 'POST',
+                body: JSON.stringify({
+                    appointment_id: appointment.id,
+                    amount_zar: totalCost,
+                    payment_method: chosenMethod
+                })
+            });
 
-                if (yoco.checkout_url) {
-                    window.location.href = yoco.checkout_url;
-                    return;
-                }
+            if (yoco.checkout_url) {
+                window.location.href = yoco.checkout_url;
+                return;
             }
 
             alert('Appointment created! Please provide some more information for your doctor.');
-            window.location.href = `patient_questionnaire.html?appointment_id=${appointment.id}&return=index.html`;
+            window.location.href = `patient_questionnaire.html?appointment_id=${appointment.id}&return=patient_dashboard.html`;
         } catch (e) {
             alert('Error booking: ' + e.message);
             console.error('Booking error:', e);
@@ -746,12 +770,21 @@
         document.getElementById('bookingModal').style.display = 'none';
     }
 
-    async function loadAppointments() {
+    function filterAppts(status, tab) {
+        document.querySelectorAll('#page-appointments .tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        loadAppointments(status);
+    }
+
+    async function loadAppointments(statusFilter) {
         const appts = await apiCall('/api/appointments');
         const tbody = document.getElementById('appointmentsTable');
-        if (!appts.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty">No appointments</td></tr>'; return; }
+        const filtered = statusFilter && statusFilter !== 'all'
+            ? appts.filter(a => a.status === statusFilter)
+            : appts;
+        if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty">No appointments</td></tr>'; return; }
         
-        tbody.innerHTML = appts.map(a => {
+        tbody.innerHTML = filtered.map(a => {
             let btn = '';
             if (a.status === 'ACTIVE') btn = '<button class="btn btn-sm btn-accent" onclick="window.location.href=\'room.html?appointment_id=' + a.id + '\'">Join Call</button>';
             else if (a.status === 'SCHEDULED') btn = '<button class="btn btn-sm btn-secondary" onclick="joinWaitingRoom(' + a.id + ')">Wait</button>';
@@ -816,17 +849,37 @@
         try {
             const txns = await apiCall('/api/credits/transactions');
             const container = document.getElementById('transactionHistory');
-            if (!txns.length) { container.innerHTML = '<div class="empty">No transactions yet</div>'; return; }
-            container.innerHTML = txns.map(t => '<div style="padding:0.5rem;border-bottom:1px solid var(--border)"><div>' + t.description + '</div><div style="font-size:0.8rem;color:var(--text-light)">' + new Date(t.created_at).toLocaleString() + '</div></div>').join('');
-        } catch (e) { document.getElementById('transactionHistory').innerHTML = '<div class="empty">Could not load transactions</div>'; }
+            const localTxns = JSON.parse(sessionStorage.getItem('dow_transactions') || '[]');
+            const all = [...localTxns, ...txns];
+            if (!all.length) { container.innerHTML = '<div class="empty">No transactions yet</div>'; return; }
+            container.innerHTML = all.map(t => '<div style="padding:0.5rem;border-bottom:1px solid var(--border)"><div>' + (t.description || 'Transaction') + '</div><div style="font-size:0.8rem;color:var(--text-light)">' + new Date(t.created_at || Date.now()).toLocaleString() + '</div></div>').join('');
+        } catch (e) {
+            const localTxns = JSON.parse(sessionStorage.getItem('dow_transactions') || '[]');
+            const container = document.getElementById('transactionHistory');
+            if (localTxns.length) {
+                container.innerHTML = localTxns.map(t => '<div style="padding:0.5rem;border-bottom:1px solid var(--border)"><div>' + (t.description || 'Transaction') + '</div><div style="font-size:0.8rem;color:var(--text-light)">' + new Date(t.created_at || Date.now()).toLocaleString() + '</div></div>').join('');
+            } else {
+                container.innerHTML = '<div class="empty">No transactions yet</div>';
+            }
+        }
     }
 
     async function buyCredits(amount) {
         currentUser.credits += amount;
-        await apiCall('/api/credits/purchase', {
-            method: 'POST',
-            body: JSON.stringify({ amount: amount, payment_method: 'manual' })
+        try {
+            await apiCall('/api/credits/purchase', {
+                method: 'POST',
+                body: JSON.stringify({ amount: amount, payment_method: 'manual' })
+            });
+        } catch (e) {
+            console.log('Purchase API error (transaction may not persist):', e.message);
+        }
+        const localTxns = JSON.parse(sessionStorage.getItem('dow_transactions') || '[]');
+        localTxns.unshift({
+            description: 'Purchased R' + amount + ' credits',
+            created_at: new Date().toISOString()
         });
+        sessionStorage.setItem('dow_transactions', JSON.stringify(localTxns.slice(0, 20)));
         currentUser = await apiCall('/api/auth/me');
         updateCreditsDisplay();
         loadCreditsPage();
@@ -837,6 +890,23 @@
         localStorage.removeItem('token');
         document.getElementById('splashScreen').classList.remove('hidden');
         location.reload();
+    }
+    </script>
+
+    <link rel="manifest" href="/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Doctors on Wheels">
+    <meta name="theme-color" content="#0052cc">
+    <script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js').then((reg) => {
+                console.log('[PWA] SW registered:', reg.scope);
+            }).catch((err) => {
+                console.error('[PWA] SW registration failed:', err);
+            });
+        });
     }
     </script>
 </body>
