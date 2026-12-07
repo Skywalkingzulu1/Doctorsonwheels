@@ -384,17 +384,23 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
                 const { data: existing } = await supabase.from('appointments').select('id').eq('doctor_id', body.doctor_id).eq('timestamp', body.timestamp);
                 if (existing && existing.length > 0) throw new Error('Slot already booked');
 
-                const isNurseDoc = (doctor.specialty && doctor.specialty.toLowerCase().includes('nurse')) || 
-                                   (doctor.name && doctor.name.toLowerCase().includes('nurse'));
-                
-                let basePrice = 800;
-                if (body.service_tier === 'QUICK_CHAT' || isNurseDoc) {
-                    basePrice = 450;
-                } else if (body.service_tier === 'PRESCRIPTION_REVIEW') {
-                    basePrice = 80;
-                } else if (body.service_tier === 'REPORT_ANALYSIS') {
-                    basePrice = 120;
-                }
+                const tierPriceFields = {
+                    VIDEO_CALL: 'video_call_price',
+                    FULL_CONSULTATION: 'full_consultation_price',
+                    PRESCRIPTION_REVIEW: 'prescription_review_price',
+                    REPORT_ANALYSIS: 'report_analysis_price'
+                };
+                const tierFallbackPrices = {
+                    VIDEO_CALL: 400,
+                    FULL_CONSULTATION: 550,
+                    PRESCRIPTION_REVIEW: 80,
+                    REPORT_ANALYSIS: 120
+                };
+                const priceField = tierPriceFields[body.service_tier];
+                const configuredPrice = priceField ? Number(doctor[priceField]) : NaN;
+                const basePrice = configuredPrice > 0
+                    ? configuredPrice
+                    : (tierFallbackPrices[body.service_tier] || tierFallbackPrices.FULL_CONSULTATION);
                 
                 const distance = body.appointment_type === 'INPERSON' ? (Number(body.distance_km) || 0) : 0;
                 const fee = basePrice + (distance * 30);

@@ -351,12 +351,60 @@
     let currentAppointmentForTip = null;
 
     const serviceTiers = [
-        { id: 'QUICK_CHAT', name: 'Nurse Consultation', desc: '30 minutes - Consultation with a Registered Nurse', base: 450 },
-        { id: 'VIDEO_CALL', name: 'Doctor Video Call', desc: '30 minutes - Standard consultation with Doctor', base: 800 },
-        { id: 'FULL_CONSULTATION', name: 'Doctor Full Consultation', desc: '60 minutes - Extended session with Doctor', base: 800 },
-        { id: 'PRESCRIPTION_REVIEW', name: 'Prescription Review', desc: 'Report analysis', base: 80 },
-        { id: 'REPORT_ANALYSIS', name: 'Report Analysis', desc: 'Medical report review', base: 120 }
+        { id: 'VIDEO_CALL', name: 'Video Consultation', desc: '30 minutes - Video call with your provider' },
+        { id: 'FULL_CONSULTATION', name: 'In-person Consultation', desc: '60 minutes - At your home or the practice (callout applies)' },
+        { id: 'PRESCRIPTION_REVIEW', name: 'Prescription Review', desc: 'Review of an existing prescription' },
+        { id: 'REPORT_ANALYSIS', name: 'Report Analysis', desc: 'Medical report or test results review' }
     ];
+
+    const TIER_PRICE_FIELDS = {
+        VIDEO_CALL: 'video_call_price',
+        FULL_CONSULTATION: 'full_consultation_price',
+        PRESCRIPTION_REVIEW: 'prescription_review_price',
+        REPORT_ANALYSIS: 'report_analysis_price'
+    };
+    const TIER_FALLBACK_PRICES = {
+        VIDEO_CALL: 400,
+        FULL_CONSULTATION: 550,
+        PRESCRIPTION_REVIEW: 80,
+        REPORT_ANALYSIS: 120
+    };
+
+    function tierPrice(doctor, tierId) {
+        const field = TIER_PRICE_FIELDS[tierId];
+        const configured = field && doctor ? Number(doctor[field]) : NaN;
+        if (configured > 0) return configured;
+        return TIER_FALLBACK_PRICES[tierId] || 0;
+    }
+
+    function doctorOffersInPerson(doctor) {
+        return !!doctor && doctor.offers_in_person !== false;
+    }
+
+    function availableTiers(doctor) {
+        return serviceTiers.filter(tier => tier.id !== 'FULL_CONSULTATION' || doctorOffersInPerson(doctor));
+    }
+
+    function providerName(doctor) {
+        const name = String((doctor && doctor.name) || '').trim();
+        const specialty = String((doctor && doctor.specialty) || '').toLowerCase();
+        if (!name) return 'Doctor';
+        if (/^(dr\.?|nurse|mr\.?|ms\.?|mrs\.?|prof\.?)\b/i.test(name)) return name;
+        if (specialty.includes('nurse')) return 'Nurse ' + name;
+        if (specialty.includes('orthotist') || specialty.includes('physiotherapist') || specialty.includes('dietitian')) return name;
+        return 'Dr. ' + name;
+    }
+
+    function verificationBadge(status) {
+        const normalized = String(status || '').toLowerCase();
+        if (normalized === 'verified') {
+            return '<span class="online-badge" style="background:#36b37e"><i class="fas fa-shield-alt"></i> Verified</span>';
+        }
+        if (normalized === 'basic') {
+            return '<span class="online-badge" style="background:#0052cc"><i class="fas fa-check-circle"></i> Basic Verified</span>';
+        }
+        return '<span class="offline-badge"><i class="fas fa-clock"></i> Pending</span>';
+    }
 
     async function apiCall(endpoint, options = {}) {
         const url = API_BASE + endpoint;
@@ -510,34 +558,37 @@
         if (!doctors.length) { grid.innerHTML = '<div class="empty">No doctors found</div>'; return; }
         
         grid.innerHTML = doctors.map(d => {
-            let badge = '';
-            if (d.name === 'Dr. Sam' || d.name === 'Sam' || d.verification_status === 'verified') {
-                badge = '<span class="online-badge" style="background:#36b37e">★ Verified</span>';
-            } else {
-                badge = '<span class="offline-badge" style="background:#6b778c;color:#fff"><i class="fas fa-clock"></i> Pending</span>';
-            }
-            
+            const badge = verificationBadge(d.verification_status);
+
             const isOnline = d.is_online !== false;
             const statusBadge = isOnline ? '<span class="online-badge"><i class="fas fa-circle" style="font-size:0.5rem"></i> Online</span>' : '<span class="offline-badge">Offline</span>';
             
-            const minPrice = Math.min(
-                d.quick_chat_price || 50,
-                d.video_call_price || 800,
-                d.full_consultation_price || 250,
-                d.prescription_review_price || 80,
-                d.report_analysis_price || 120
-            );
+            const videoPrice = tierPrice(d, 'VIDEO_CALL');
+            const inPersonPrice = tierPrice(d, 'FULL_CONSULTATION');
+            const offersInPerson = doctorOffersInPerson(d);
+            const minPrice = offersInPerson ? Math.min(videoPrice, inPersonPrice) : videoPrice;
             
             return '<div class="card">' +
                 '<div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:0.5rem">' +
                 '<div style="text-align:center;padding:1rem"><i class="fas fa-user-md" style="font-size:3rem;color:var(--text-light)"></i></div>' +
                 '<div>' + badge + ' ' + statusBadge + '</div></div>' +
-                '<h3>' + d.name + '</h3>' +
-                '<div><i class="fas fa-stethoscope"></i> ' + d.specialty + '</div>' +
-                '<div><i class="fas fa-map-marker-alt"></i> ' + d.area + '</div>' +
+                '<h3 style="font-size:1.15rem;margin-bottom:0.15rem">' + providerName(d) + '</h3>' +
+                '<div style="color:var(--text-light)"><i class="fas fa-stethoscope"></i> ' + (d.specialty || 'General Practitioner') + '</div>' +
+                '<div style="color:var(--text-light)"><i class="fas fa-map-marker-alt"></i> ' + (String(d.area || '').trim() || 'Online consultation') + '</div>' +
+                '<div style="margin-top:0.7rem;display:flex;gap:0.5rem;flex-wrap:wrap">' +
+                '<span class="status status-scheduled">Video R' + videoPrice + '</span>' +
+                (offersInPerson ? '<span class="status status-active">In-person R' + inPersonPrice + '</span>' : '<span class="status status-completed">Video only</span>') +
+                '</div>' +
                 '<div style="margin-top:0.5rem;color:var(--primary);font-weight:600">From R' + minPrice + '</div>' +
-                '<button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="openBooking(' + d.id + ')">Book Now</button></div>';
+                '<button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="openBooking(' + d.id + ')">Book Now</button>' +
+                '<a href="doctor.html?id=' + d.id + '" target="_blank" rel="noopener" class="btn btn-secondary" style="width:100%;margin-top:0.5rem;justify-content:center;font-size:0.85rem"><i class="fas fa-share-alt"></i> Profile & share link</a></div>';
         }).join('');
+
+        const deepLinkDoctorId = new URLSearchParams(window.location.search).get('doctor');
+        if (deepLinkDoctorId && !loadDoctors.deepLinkHandled) {
+            loadDoctors.deepLinkHandled = true;
+            openBooking(deepLinkDoctorId);
+        }
     }
 
     function openQuestionnaire() {
@@ -554,11 +605,22 @@
 
             // Restore tier if we're returning from questionnaire
             const savedTierId = sessionStorage.getItem('pending_booking_tier_id');
-            selectedTier = savedTierId ? serviceTiers.find(t => t.id === savedTierId) : serviceTiers[1];
+            const tiers = availableTiers(selectedDoctor);
+            const restoredTier = savedTierId ? tiers.find(t => t.id === savedTierId) : null;
+            selectedTier = restoredTier || tiers[0];
 
             const docInfo = document.getElementById('bookingDoctorInfo');
             if (docInfo) {
-                docInfo.innerHTML = '<div class="card"><h3>' + selectedDoctor.name + '</h3><div>' + selectedDoctor.specialty + ' - ' + selectedDoctor.area + '</div></div>';
+                docInfo.innerHTML = '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem"><h3>' + providerName(selectedDoctor) + '</h3>' + verificationBadge(selectedDoctor.verification_status) + '</div><div style="color:var(--text-light)">' + (selectedDoctor.specialty || 'General Practitioner') + ' - ' + (String(selectedDoctor.area || '').trim() || 'Online consultation') + '</div></div>';
+            }
+
+            const typeSelect = document.getElementById('bookingType');
+            if (typeSelect) {
+                const inPersonOption = typeSelect.querySelector('option[value="INPERSON"]');
+                const canInPerson = doctorOffersInPerson(selectedDoctor);
+                if (inPersonOption) inPersonOption.disabled = !canInPerson;
+                if (!canInPerson) typeSelect.value = 'VIDEO';
+                toggleLocationField();
             }
 
             updateServiceTiers();
@@ -579,17 +641,9 @@
     function updateServiceTiers() {
         const container = document.getElementById('serviceTiers');
         const multiplier = selectedDoctor.peak_pricing_multiplier || 1.0;
-        
-        const isNurse = (selectedDoctor.specialty && selectedDoctor.specialty.toLowerCase().includes('nurse')) || 
-                        (selectedDoctor.name && selectedDoctor.name.toLowerCase().includes('nurse'));
-        const docBasePrice = isNurse ? 450 : 800;
 
-        container.innerHTML = serviceTiers.map(tier => {
-            let baseVal = tier.base;
-            if (tier.id === 'VIDEO_CALL' || tier.id === 'FULL_CONSULTATION') {
-                baseVal = docBasePrice;
-            }
-            const price = Math.round(baseVal * multiplier);
+        container.innerHTML = availableTiers(selectedDoctor).map(tier => {
+            const price = Math.round(tierPrice(selectedDoctor, tier.id) * multiplier);
             const selected = selectedTier && selectedTier.id === tier.id ? 'selected' : '';
             return '<div class="service-tier ' + selected + '" onclick="selectTier(\'' + tier.id + '\')">' +
                 '<span class="service-tier-name">' + tier.name + '</span>' +
@@ -608,16 +662,7 @@
     function updatePriceDisplay() {
         const multiplier = selectedDoctor.peak_pricing_multiplier || 1.0;
         
-        const isNurse = (selectedDoctor.specialty && selectedDoctor.specialty.toLowerCase().includes('nurse')) || 
-                        (selectedDoctor.name && selectedDoctor.name.toLowerCase().includes('nurse'));
-        const docBasePrice = isNurse ? 450 : 800;
-
-        let baseVal = selectedTier.base;
-        if (selectedTier.id === 'VIDEO_CALL' || selectedTier.id === 'FULL_CONSULTATION') {
-            baseVal = docBasePrice;
-        }
-
-        let price = Math.round(baseVal * multiplier);
+        let price = Math.round(tierPrice(selectedDoctor, selectedTier.id) * multiplier);
         
         // Calculate Callout Fee
         const type = document.getElementById('bookingType').value;
@@ -718,10 +763,7 @@
             });
             
             const multiplier = selectedDoctor.peak_pricing_multiplier || 1.0;
-            const isNurse = (selectedDoctor.specialty && selectedDoctor.specialty.toLowerCase().includes('nurse')) || 
-                            (selectedDoctor.name && selectedDoctor.name.toLowerCase().includes('nurse'));
-            const baseVal = (selectedTier.id === 'VIDEO_CALL' || selectedTier.id === 'FULL_CONSULTATION') ? (isNurse ? 450 : 800) : selectedTier.base;
-            const basePrice = Math.round(baseVal * multiplier);
+            const basePrice = Math.round(tierPrice(selectedDoctor, selectedTier.id) * multiplier);
             const calloutFee = distance * 30;
             
             let discount = 0;

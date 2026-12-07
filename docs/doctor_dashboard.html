@@ -271,6 +271,10 @@
                                     </select>
                                 </div>
                                 <div class="form-group" style="margin-bottom: 1.5rem;">
+                                    <label class="nav-label" style="padding:0; margin-bottom:0.5rem; display:block;">Sick leave days <span style="font-weight:400; color:var(--em-text-muted);">(used by sick notes)</span></label>
+                                    <input type="number" id="directSickDays" min="1" max="90" step="1" value="2" style="width:100%; padding:0.75rem; border:1px solid var(--em-border); border-radius:8px; font-size:0.9rem; background:white;">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 1.5rem;">
                                     <label class="nav-label" style="padding:0; margin-bottom:0.5rem; display:block;">Clinical Details / Context</label>
                                     <textarea id="directScribeContext" style="width:100%; padding:0.75rem; border:1px solid var(--em-border); border-radius:8px; font-size:0.9rem;" rows="5" placeholder="Include any consultation notes, diagnoses, or instructions..."></textarea>
                                 </div>
@@ -312,12 +316,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div style="display:flex; flex-direction:column; gap:0.75rem;">
-                                    <button class="btn btn-ghost" onclick="generateDirectDocument('Sick Note')"><i class="fas fa-bed"></i> Generate Sick Note</button>
-                                    <button class="btn btn-ghost" onclick="showDirectPrescriptionFields(); generateDirectDocument('Prescription')"><i class="fas fa-pills"></i> Generate Prescription</button>
-                                    <button class="btn btn-ghost" onclick="generateDirectDocument('Referral Letter')"><i class="fas fa-file-export"></i> Generate Referral Letter</button>
-                                    <button class="btn btn-ghost" onclick="generateDirectDocument('Clinical Note')"><i class="fas fa-notes-medical"></i> Generate Clinical Note</button>
-                                </div>
+                                <div id="directDocTypeButtons" style="display:flex; flex-direction:column; gap:0.75rem;"></div>
                             </div>
                         </div>
 
@@ -397,33 +396,22 @@
                 
                 <!-- VIEW: DOCUMENT TEMPLATES -->
                 <section id="view-templates" class="hidden">
-                    <div class="page-title"><h2>Document Templates & Forms</h2></div>
-                    <div class="script-grid">
-                        <div class="em-card">
-                            <div class="card-body" style="text-align:center; padding:2rem;">
-                                <i class="fas fa-file-medical-alt" style="font-size:3rem; color:var(--em-blue); margin-bottom:1rem;"></i>
-                                <h3 style="margin-bottom:0.5rem;">Medical Certificate</h3>
-                                <p style="font-size:0.85rem; color:var(--em-text-muted); margin-bottom:1.5rem;">Standard Medical Certificate (Sick Note) template.</p>
-                                <a href="medical_certificate.pdf" target="_blank" class="btn btn-primary"><i class="fas fa-download"></i> View / Download</a>
+                    <div class="page-title"><h2>Document Templates</h2></div>
+                    <div class="em-card" style="margin-bottom:1.5rem;">
+                        <div class="card-body" style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+                            <div style="flex:1; min-width:260px;">
+                                <h4 style="margin-bottom:0.35rem;">Your letterhead, your wording</h4>
+                                <p style="margin:0; font-size:0.88rem; color:var(--em-text-muted);">Every document is generated from one of these templates. Click a field to drop it into the text, then edit the wording, heading and type to match your practice. Templates are saved in this browser for your login.</p>
                             </div>
-                        </div>
-                        <div class="em-card">
-                            <div class="card-body" style="text-align:center; padding:2rem;">
-                                <i class="fas fa-prescription-bottle-medical" style="font-size:3rem; color:var(--em-blue); margin-bottom:1rem;"></i>
-                                <h3 style="margin-bottom:0.5rem;">Prescription Form</h3>
-                                <p style="font-size:0.85rem; color:var(--em-text-muted); margin-bottom:1.5rem;">Official prescription form and medicine schedule template.</p>
-                                <a href="prescription.pdf" target="_blank" class="btn btn-primary"><i class="fas fa-download"></i> View / Download</a>
-                            </div>
-                        </div>
-                        <div class="em-card">
-                            <div class="card-body" style="text-align:center; padding:2rem;">
-                                <i class="fas fa-file-export" style="font-size:3rem; color:var(--em-blue); margin-bottom:1rem;"></i>
-                                <h3 style="margin-bottom:0.5rem;">Referral Letter</h3>
-                                <p style="font-size:0.85rem; color:var(--em-text-muted); margin-bottom:1.5rem;">Patient referral letter template for specialists.</p>
-                                <a href="referral_letter.pdf" target="_blank" class="btn btn-primary"><i class="fas fa-download"></i> View / Download</a>
+                            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                                <button class="btn btn-ghost btn-sm" onclick="exportTemplates()"><i class="fas fa-file-export"></i> Export</button>
+                                <button class="btn btn-ghost btn-sm" onclick="document.getElementById('templatesImportFile').click()"><i class="fas fa-file-import"></i> Import</button>
+                                <input type="file" id="templatesImportFile" accept="application/json,.json" style="display:none" onchange="importTemplates(this)">
+                                <button class="btn btn-primary btn-sm" onclick="newTemplate()"><i class="fas fa-plus"></i> New template</button>
                             </div>
                         </div>
                     </div>
+                    <div id="templateList" class="script-grid"></div>
                 </section>
 
                 <!-- VIEW: SAVED DOCUMENTS -->
@@ -477,6 +465,10 @@
                         <i class="fas fa-magic"></i> AI Scribe Context
                     </div>
                     <textarea id="scribeContext" style="width:100%; padding:0.75rem; border:1px solid var(--em-border); border-radius:8px; font-size:0.9rem;" rows="3" placeholder="Notes from consultation to include in document..."></textarea>
+                    <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.6rem; font-size:0.8rem; color:var(--em-blue); font-weight:600;">
+                        <label for="sickDays" style="margin:0;">Sick leave days</label>
+                        <input type="number" id="sickDays" min="1" max="90" step="1" value="2" style="width:80px; padding:0.3rem 0.45rem; border:1px solid var(--em-border); border-radius:6px; font-size:0.8rem; background:white; color:var(--em-text-main);">
+                    </div>
                 </div>
                 
                 <div class="doc-type-grid" style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:0.5rem; margin-bottom:1.5rem;">
@@ -609,6 +601,61 @@
             </div>
             <div class="modal-body" style="display:block;">
                 <div style="white-space:pre-wrap; font-family:'Times New Roman', serif; font-size:1rem; line-height:1.6; border:1px solid var(--em-border); border-radius:8px; padding:1.5rem; background:white;" id="viewDocContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DOCUMENT TEMPLATE EDITOR MODAL -->
+    <div id="templateModal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width:1100px;">
+            <div class="card-header" style="background:var(--em-blue); color:white; border:none;">
+                <span id="templateModalTitle">Edit template</span>
+                <button class="btn btn-sm btn-primary" onclick="closeTemplateEditor()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" style="display:block;">
+                <div style="display:grid; grid-template-columns:1.15fr 1fr; gap:1.25rem; align-items:start;">
+                    <div>
+                        <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:0.75rem; margin-bottom:0.75rem;">
+                            <div>
+                                <label class="nav-label" style="padding:0; display:block; margin-bottom:0.25rem;">Template name</label>
+                                <input id="tplName" placeholder="e.g. Sick note - 3 days" style="width:100%; padding:0.6rem; border:1px solid var(--em-border); border-radius:6px; font-size:0.9rem;">
+                            </div>
+                            <div>
+                                <label class="nav-label" style="padding:0; display:block; margin-bottom:0.25rem;">Document heading</label>
+                                <input id="tplHeading" placeholder="MEDICAL CERTIFICATE" style="width:100%; padding:0.6rem; border:1px solid var(--em-border); border-radius:6px; font-size:0.9rem; text-transform:uppercase;">
+                            </div>
+                        </div>
+                        <div style="margin-bottom:0.75rem;">
+                            <label class="nav-label" style="padding:0; display:block; margin-bottom:0.25rem;">Document type</label>
+                            <input id="tplType" list="tplTypeOptions" placeholder="Sick Note" style="width:100%; padding:0.6rem; border:1px solid var(--em-border); border-radius:6px; font-size:0.9rem;">
+                            <datalist id="tplTypeOptions">
+                                <option value="Sick Note"></option>
+                                <option value="Prescription"></option>
+                                <option value="Referral Letter"></option>
+                                <option value="Clinical Note"></option>
+                                <option value="Patient Letter"></option>
+                            </datalist>
+                        </div>
+                        <label class="nav-label" style="padding:0; display:block; margin-bottom:0.25rem;">Template body <span style="font-weight:400; color:var(--em-text-muted);">- click a field below to insert it where the cursor is</span></label>
+                        <textarea id="tplBody" rows="16" spellcheck="true" oninput="updateTemplatePreview()" style="width:100%; padding:0.75rem; border:1px solid var(--em-border); border-radius:6px; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:0.82rem; line-height:1.5;"></textarea>
+                        <div id="templateTokenPalette" style="display:flex; flex-wrap:wrap; gap:0.35rem; margin-top:0.6rem;"></div>
+                    </div>
+                    <div>
+                        <label class="nav-label" style="padding:0; display:block; margin-bottom:0.25rem;">Preview with sample patient</label>
+                        <div id="templatePreview" style="white-space:pre-wrap; font-family:'Times New Roman', serif; font-size:0.9rem; line-height:1.55; background:white; border:1px solid var(--em-border); border-radius:6px; padding:1.25rem; min-height:360px; max-height:520px; overflow:auto;"></div>
+                        <p style="font-size:0.75rem; color:var(--em-text-muted); margin-top:0.5rem;">Fields you have not filled in stay visible as <code>{{field}}</code> so nothing is silently dropped.</p>
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; gap:0.75rem; margin-top:1.25rem; flex-wrap:wrap;">
+                    <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                        <button class="btn btn-ghost btn-sm" id="tplResetBtn" onclick="resetTemplateToDefault()"><i class="fas fa-rotate-left"></i> Reset to default</button>
+                        <button class="btn btn-ghost btn-sm" id="tplDeleteBtn" onclick="deleteEditingTemplate()"><i class="fas fa-trash"></i> Delete</button>
+                    </div>
+                    <div style="display:flex; gap:0.5rem;">
+                        <button class="btn btn-ghost btn-sm" onclick="closeTemplateEditor()">Cancel</button>
+                        <button class="btn btn-primary btn-sm" onclick="saveTemplateEditor()"><i class="fas fa-save"></i> Save template</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -823,108 +870,83 @@
             return meds;
         }
 
-        function generatePrescriptionContent(patientName, today, meds, context) {
-            let content = 'PATIENT: ' + patientName + '\nDATE: ' + today + '\n\nRx\n\n';
-            if (meds.length > 0) {
-                meds.forEach(function(m, i) {
-                    content += (i + 1) + '. ' + m.name;
-                    if (m.dose) content += ' ' + m.dose;
-                    content += '\n';
-                    if (m.freq) content += '   Sig: ' + m.freq;
-                    if (m.qty) content += '   Disp: ' + m.qty;
-                    content += '\n\n';
+        async function generateDocument(typeOrId) {
+            const tpl = resolveTemplate(typeOrId);
+            if (!tpl) { notify('No document template available', 'error'); return; }
+            const type = tpl.type || 'Document';
+
+            try {
+                const context = document.getElementById('scribeContext').value;
+                const appt = currentAppointments.find(a => a.id === activeAppointmentId);
+                const patientName = appt ? appt.patient_name : '[Patient Name]';
+                const daysEl = document.getElementById('sickDays');
+
+                const profile = await apiCall('/api/profile/doctor');
+                document.getElementById('docSpecialty').textContent = profile.specialty || 'Medical Practitioner';
+                document.getElementById('docHpcsa').textContent = profile.hpcsa_number || 'Verified';
+                document.getElementById('docPr').textContent = profile.practice_number || 'Registered';
+                document.getElementById('docHeaderName').textContent = profile.name || '';
+                applySignature(profile.name);
+                document.getElementById('soapFields').classList.toggle('hidden', type !== 'Clinical Note');
+                document.getElementById('prescriptionFields').classList.toggle('hidden', type !== 'Prescription');
+
+                notify('Generating ' + tpl.name + '...', 'info');
+
+                const ctx = buildDocContext({
+                    profile: profile,
+                    patientName: patientName,
+                    context: context,
+                    days: daysEl ? daysEl.value : 2,
+                    meds: getMeds('med-row'),
+                    soapPrefix: 'soap'
                 });
-                content += 'Refills: 0\n\n';
+
+                lastDocTitle = type;
+                document.getElementById('docTitle').textContent = tpl.heading || tpl.name;
+                document.getElementById('docDate').textContent = ctx.date;
+                document.getElementById('documentContent').textContent = fillTemplate(tpl.body, ctx);
+                document.getElementById('documentPreview').classList.remove('hidden');
+            } catch (e) {
+                notify('Failed to generate document: ' + e.message, 'error');
+                console.error('generateDocument error:', e);
             }
-            if (context) content += 'Notes: ' + context + '\n\n';
-            content += '---\nPractice Contact (Dr. Samukele Luzulane): 072 973 4610 | 136 2nd St, Randjespark, Midrand, 1685 | PCNS 1339370';
-            return content;
         }
 
-        async function generateDocument(type) {
-            const context = document.getElementById('scribeContext').value;
-            const appt = currentAppointments.find(a => a.id === activeAppointmentId);
-            const patientName = appt ? appt.patient_name : "[Patient Name]";
-            
-            const profile = await apiCall('/api/profile/doctor');
-            document.getElementById('docSpecialty').textContent = profile.specialty || "Medical Practitioner";
-            document.getElementById('docHpcsa').textContent = profile.hpcsa_number || "Verified";
-            document.getElementById('docPr').textContent = profile.practice_number || "Registered";
-            document.getElementById('docHeaderName').textContent = profile.name || '';
-            applySignature(profile.name);
-            document.getElementById('soapFields').classList.toggle('hidden', type !== 'Clinical Note');
-            
-            notify('Generating ' + type + '...', 'info');
-            
-            let content = '';
-            const today = new Date().toLocaleDateString('en-ZA');
-            document.getElementById('docTitle').textContent = type;
-            document.getElementById('docDate').textContent = today;
+        async function generateDirectDocument(typeOrId) {
+            const tpl = resolveTemplate(typeOrId);
+            if (!tpl) { notify('No document template available', 'error'); return; }
+            const type = tpl.type || 'Document';
 
-            if (type === 'Sick Note') {
-                lastDocTitle = 'Sick Note';
-                const days = prompt('Number of sick leave days?', '2');
-                const d = parseInt(days) || 2;
-                const unfitEnd = new Date(Date.now() + d * 86400000).toLocaleDateString('en-ZA');
-                const fitDate = new Date(Date.now() + (d + 1) * 86400000).toLocaleDateString('en-ZA');
-                content = 'TO WHOM IT MAY CONCERN,\n\nThis is to certify that I have examined ' + patientName + ' on ' + today + '.\n\nBased on my clinical findings, it is my professional opinion that the patient is unfit for work/school duties from ' + today + ' to ' + unfitEnd + ' inclusive.\n\nThe patient is expected to be fit to resume duties on ' + fitDate + '.\n\nNature of illness: Medical Condition (Consultation Confidentiality Maintained).\n\nClinical Context: ' + (context || 'Not specified') + '\n\n---\nPractice Contact (Dr. Samukele Luzulane): 072 973 4610 | 136 2nd St, Randjespark, Midrand, 1685 | PCNS 1339370';
-            } else if (type === 'Prescription') {
-                lastDocTitle = 'Prescription';
-                const meds = getMeds('med-row');
-                content = generatePrescriptionContent(patientName, today, meds, context);
-            } else if (type === 'Referral Letter') {
-                lastDocTitle = 'Referral Letter';
-                content = 'RE: REFERRAL FOR ' + patientName.toUpperCase() + '\n\nDear Colleague,\n\nI am referring this patient to your specialized care for further evaluation and management.\n\nSummary of Findings:\n' + (context || 'The patient presented with symptoms requiring specialist evaluation.') + '\n\nThank you for your assistance in the ongoing care of this patient.\n\n---\nPractice Contact (Dr. Samukele Luzulane): 072 973 4610 | 136 2nd St, Randjespark, Midrand, 1685 | PCNS 1339370';
-            } else if (type === 'Clinical Note') {
-                lastDocTitle = 'Clinical Note';
-                content = buildClinicalNote(patientName, today, context, 'soap');
-            }
-
-            document.getElementById('documentContent').textContent = content;
-            document.getElementById('documentPreview').classList.remove('hidden');
-        }
-
-        async function generateDirectDocument(type) {
             try {
                 const context = document.getElementById('directScribeContext').value;
                 const select = document.getElementById('directPatientSelect');
-                const patientName = select.value ? select.options[select.selectedIndex].text : "[Patient Name]";
-                
+                const patientName = select.value ? select.options[select.selectedIndex].text : '[Patient Name]';
+                const daysEl = document.getElementById('directSickDays');
+
                 const profile = await apiCall('/api/profile/doctor');
-                document.getElementById('directDocSpecialty').textContent = profile.specialty || "Medical Practitioner";
-                document.getElementById('directDocHpcsa').textContent = profile.hpcsa_number || "Verified";
-                document.getElementById('directDocPr').textContent = profile.practice_number || "Registered";
+                document.getElementById('directDocSpecialty').textContent = profile.specialty || 'Medical Practitioner';
+                document.getElementById('directDocHpcsa').textContent = profile.hpcsa_number || 'Verified';
+                document.getElementById('directDocPr').textContent = profile.practice_number || 'Registered';
                 document.getElementById('directDocHeaderName').textContent = profile.name || '';
                 applySignature(profile.name);
                 document.getElementById('directSoapFields').classList.toggle('hidden', type !== 'Clinical Note');
-                
-                notify('Generating ' + type + '...', 'info');
-                
-                let content = '';
-                const today = new Date().toLocaleDateString('en-ZA');
-                document.getElementById('directDocTitle').textContent = type;
-                document.getElementById('directDocDate').textContent = today;
+                document.getElementById('directPrescriptionFields').classList.toggle('hidden', type !== 'Prescription');
 
-                if (type === 'Sick Note') {
-                    lastDocTitle = 'Sick Note';
-                    const days = prompt('Number of sick leave days?', '2');
-                    const d = parseInt(days) || 2;
-                    const unfitEnd = new Date(Date.now() + d * 86400000).toLocaleDateString('en-ZA');
-                    const fitDate = new Date(Date.now() + (d + 1) * 86400000).toLocaleDateString('en-ZA');
-                    content = 'TO WHOM IT MAY CONCERN,\n\nThis is to certify that I have examined ' + patientName + ' on ' + today + '.\n\nBased on my clinical findings, it is my professional opinion that the patient is unfit for work/school duties from ' + today + ' to ' + unfitEnd + ' inclusive.\n\nThe patient is expected to be fit to resume duties on ' + fitDate + '.\n\nNature of illness: Medical Condition (Consultation Confidentiality Maintained).\n\nClinical Context:\n' + (context || 'Not specified.') + '\n\n---\nPractice Contact (Dr. Samukele Luzulane): 072 973 4610 | 136 2nd St, Randjespark, Midrand, 1685 | PCNS 1339370';
-                } else if (type === 'Prescription') {
-                    lastDocTitle = 'Prescription';
-                    const meds = getMeds('direct-med-row');
-                    content = generatePrescriptionContent(patientName, today, meds, context);
-                } else if (type === 'Referral Letter') {
-                    lastDocTitle = 'Referral Letter';
-                    content = 'RE: REFERRAL FOR ' + patientName.toUpperCase() + '\n\nDear Colleague,\n\nI am referring this patient to your specialized care for further evaluation and management.\n\nSummary of Findings:\n' + (context || 'The patient presented with symptoms requiring specialist evaluation.') + '\n\nThank you for your assistance in the ongoing care of this patient.\n\n---\nPractice Contact (Dr. Samukele Luzulane): 072 973 4610 | 136 2nd St, Randjespark, Midrand, 1685 | PCNS 1339370';
-                } else if (type === 'Clinical Note') {
-                    lastDocTitle = 'Clinical Note';
-                    content = buildClinicalNote(patientName, today, context, 'directSoap');
-                }
+                notify('Generating ' + tpl.name + '...', 'info');
 
-                document.getElementById('directDocumentContent').textContent = content;
+                const ctx = buildDocContext({
+                    profile: profile,
+                    patientName: patientName,
+                    context: context,
+                    days: daysEl ? daysEl.value : 2,
+                    meds: getMeds('direct-med-row'),
+                    soapPrefix: 'directSoap'
+                });
+
+                lastDocTitle = type;
+                document.getElementById('directDocTitle').textContent = tpl.heading || tpl.name;
+                document.getElementById('directDocDate').textContent = ctx.date;
+                document.getElementById('directDocumentContent').textContent = fillTemplate(tpl.body, ctx);
                 document.getElementById('directPreviewPlaceholder').classList.add('hidden');
                 document.getElementById('directDocumentPreview').classList.remove('hidden');
             } catch (e) {
@@ -1015,6 +1037,403 @@
             });
         }
 
+        // ========== DOCUMENT TEMPLATES ==========
+        const PRACTICE = {
+            address: '136 2nd St, Randjespark, Midrand, 1685',
+            phone: '072 973 4610',
+            practiceNumber: '1339370'
+        };
+
+        const TEMPLATE_TOKENS = [
+            { key: 'patient_name', label: 'Patient name' },
+            { key: 'patient_name_upper', label: 'Patient name (CAPS)' },
+            { key: 'date', label: 'Today' },
+            { key: 'leave_days', label: 'Sick leave days' },
+            { key: 'unfit_from', label: 'Unfit from' },
+            { key: 'unfit_to', label: 'Unfit until' },
+            { key: 'fit_date', label: 'Fit to return' },
+            { key: 'doctor_name', label: 'Doctor name' },
+            { key: 'doctor_specialty', label: 'Specialty' },
+            { key: 'hpcsa', label: 'HPCSA number' },
+            { key: 'practice_number', label: 'Practice number' },
+            { key: 'practice_address', label: 'Practice address' },
+            { key: 'practice_phone', label: 'Practice phone' },
+            { key: 'practice_contact', label: 'Practice contact line' },
+            { key: 'clinical_context', label: 'Clinical details' },
+            { key: 'medications', label: 'Medication list' },
+            { key: 'soap_subjective', label: 'SOAP - Subjective' },
+            { key: 'soap_objective', label: 'SOAP - Objective' },
+            { key: 'soap_assessment', label: 'SOAP - Assessment' },
+            { key: 'soap_plan', label: 'SOAP - Plan' }
+        ];
+
+        const DEFAULT_TEMPLATES = [
+            {
+                id: 'sick-note',
+                name: 'Medical Certificate (Sick Note)',
+                type: 'Sick Note',
+                heading: 'MEDICAL CERTIFICATE',
+                builtin: true,
+                body: 'TO WHOM IT MAY CONCERN,\n\n' +
+                    'This is to certify that I examined {{patient_name}} on {{date}}.\n\n' +
+                    'In my professional opinion, {{patient_name}} is unfit for work or school duties from {{unfit_from}} to {{unfit_to}} inclusive ({{leave_days}} day(s)).\n\n' +
+                    'The patient is expected to be fit to resume duties on {{fit_date}}.\n\n' +
+                    'Nature of illness: Medical Condition (Consultation Confidentiality Maintained).\n\n' +
+                    'Clinical context:\n{{clinical_context}}\n\n' +
+                    '{{practice_contact}}'
+            },
+            {
+                id: 'prescription',
+                name: 'Prescription',
+                type: 'Prescription',
+                heading: 'PRESCRIPTION',
+                builtin: true,
+                body: 'PATIENT: {{patient_name}}\nDATE: {{date}}\n\n' +
+                    'Rx\n\n{{medications}}\n\n' +
+                    'Notes: {{clinical_context}}\n\n' +
+                    '{{practice_contact}}'
+            },
+            {
+                id: 'referral',
+                name: 'Referral Letter',
+                type: 'Referral Letter',
+                heading: 'REFERRAL LETTER',
+                builtin: true,
+                body: 'RE: REFERRAL FOR {{patient_name_upper}}\n\n' +
+                    'Dear Colleague,\n\n' +
+                    'I am referring this patient to your specialised care for further evaluation and management.\n\n' +
+                    'Summary of findings:\n{{clinical_context}}\n\n' +
+                    'Thank you for your assistance in the ongoing care of this patient.\n\n' +
+                    'Yours sincerely,\n{{doctor_name}}\n{{doctor_specialty}} | HPCSA {{hpcsa}}\n\n' +
+                    '{{practice_contact}}'
+            },
+            {
+                id: 'clinical-note',
+                name: 'Clinical Note (SOAP)',
+                type: 'Clinical Note',
+                heading: 'CLINICAL NOTE',
+                builtin: true,
+                body: 'CLINICAL NOTE\n\n' +
+                    'Patient: {{patient_name}}\nDate: {{date}}\n\n' +
+                    'SUBJECTIVE (History):\n{{soap_subjective}}\n\n' +
+                    'OBJECTIVE (Examination & Findings):\n{{soap_objective}}\n\n' +
+                    'ASSESSMENT (Diagnosis):\n{{soap_assessment}}\n\n' +
+                    'PLAN (Management & Follow-up):\n{{soap_plan}}\n\n' +
+                    '{{practice_contact}}'
+            }
+        ];
+
+        const TEMPLATES_STORAGE_KEY = 'dow_doc_templates_v1';
+        let docTemplates = [];
+        let editingTemplateId = null;
+
+        function cloneTemplates(list) { return JSON.parse(JSON.stringify(list)); }
+
+        function loadDocTemplates() {
+            try {
+                const raw = localStorage.getItem(TEMPLATES_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length) {
+                        const valid = parsed.filter(function(t) { return t && t.id && t.body; });
+                        if (valid.length) return valid;
+                    }
+                }
+            } catch (e) { console.warn('Template load failed:', e); }
+            return cloneTemplates(DEFAULT_TEMPLATES);
+        }
+
+        function persistDocTemplates() {
+            try { localStorage.setItem(TEMPLATES_STORAGE_KEY, JSON.stringify(docTemplates)); }
+            catch (e) { notify('Templates could not be saved in this browser', 'error'); }
+        }
+
+        function templateById(id) { return docTemplates.find(function(t) { return t.id === id; }) || null; }
+        function templateForType(type) { return docTemplates.find(function(t) { return (t.type || '') === type; }) || null; }
+        function resolveTemplate(typeOrId) { return templateById(typeOrId) || templateForType(typeOrId) || docTemplates[0] || null; }
+
+        function fillTemplate(body, ctx) {
+            return String(body || '').replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, function(match, rawKey) {
+                const value = ctx[rawKey.toLowerCase()];
+                return value === undefined || value === null || value === '' ? match : String(value);
+            });
+        }
+
+        function formatMedications(meds) {
+            if (!meds || !meds.length) return 'No medication captured for this consultation.';
+            return meds.map(function(m, i) {
+                let line = (i + 1) + '. ' + m.name;
+                if (m.dose) line += ' ' + m.dose;
+                if (m.freq) line += '\n   Sig: ' + m.freq;
+                if (m.qty) line += '   Disp: ' + m.qty;
+                return line;
+            }).join('\n\n');
+        }
+
+        function readSoapFields(prefix) {
+            const read = function(id) { const el = document.getElementById(prefix + id); return el ? el.value.trim() : ''; };
+            return { subjective: read('Subjective'), objective: read('Objective'), assessment: read('Assessment'), plan: read('Plan') };
+        }
+
+        function buildDocContext(opts) {
+            const profile = opts.profile || {};
+            const today = new Date().toLocaleDateString('en-ZA');
+            const days = Math.max(1, parseInt(opts.days, 10) || 2);
+            const unfitEnd = new Date(Date.now() + days * 86400000).toLocaleDateString('en-ZA');
+            const fitDate = new Date(Date.now() + (days + 1) * 86400000).toLocaleDateString('en-ZA');
+            const practiceNumber = String(profile.practice_number || '').trim();
+            const office = practiceNumber && practiceNumber.toLowerCase() !== 'registered' ? practiceNumber : PRACTICE.practiceNumber;
+            const doctorName = profile.name || '';
+            const contact = 'Practice Contact' + (doctorName ? ' (' + doctorName + ')' : '') + ': ' + PRACTICE.phone + ' | ' + PRACTICE.address + ' | PCNS ' + office;
+            const soap = readSoapFields(opts.soapPrefix || 'soap');
+            const context = String(opts.context || '').trim() || 'Not specified.';
+            const patientName = opts.patientName || '[Patient Name]';
+            return {
+                patient_name: patientName,
+                patient_name_upper: patientName.toUpperCase(),
+                date: today,
+                leave_days: String(days),
+                unfit_from: today,
+                unfit_to: unfitEnd,
+                fit_date: fitDate,
+                doctor_name: doctorName,
+                doctor_specialty: profile.specialty || 'Medical Practitioner',
+                hpcsa: profile.hpcsa_number || 'Verified',
+                practice_number: office,
+                practice_address: PRACTICE.address,
+                practice_phone: PRACTICE.phone,
+                practice_contact: contact,
+                clinical_context: context,
+                medications: formatMedications(opts.meds || []),
+                soap_subjective: soap.subjective || context,
+                soap_objective: soap.objective || 'Clinical findings to be documented.',
+                soap_assessment: soap.assessment || 'Assessment to be documented.',
+                soap_plan: soap.plan || 'Management plan to be documented.'
+            };
+        }
+
+        function templateSummaryLine(body) {
+            const line = String(body || '').split('\n').map(function(s) { return s.trim(); }).filter(function(s) { return s && s.indexOf('{{') !== 0; })[0] || '';
+            return line.length > 110 ? line.slice(0, 107) + '...' : line;
+        }
+
+        function renderTemplates() {
+            const list = document.getElementById('templateList');
+            if (!list) return;
+            list.innerHTML = docTemplates.map(function(t) {
+                return '<div class="em-card" style="margin-bottom:0;">' +
+                    '<div class="card-body">' +
+                        '<div style="display:flex; justify-content:space-between; gap:0.5rem; align-items:start; margin-bottom:0.5rem;">' +
+                            '<span class="script-badge">' + escapeHtml(t.type || 'Custom') + '</span>' +
+                            '<span class="script-badge" style="background:transparent; color:var(--em-text-muted);">' + (t.builtin ? 'Built-in' : 'Custom') + '</span>' +
+                        '</div>' +
+                        '<h4 style="margin-bottom:0.35rem;">' + escapeHtml(t.name) + '</h4>' +
+                        '<p style="font-size:0.85rem; color:var(--em-text-muted); min-height:2.6rem; margin-bottom:0;">' + escapeHtml(templateSummaryLine(t.body)) + '</p>' +
+                        '<div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.85rem;">' +
+                            '<button class="btn btn-sm btn-primary" onclick="openTemplateEditor(\'' + t.id + '\')"><i class="fas fa-pen"></i> Edit</button>' +
+                            '<button class="btn btn-sm btn-ghost" onclick="duplicateTemplate(\'' + t.id + '\')"><i class="fas fa-copy"></i></button>' +
+                            (t.builtin
+                                ? '<button class="btn btn-sm btn-ghost" onclick="resetTemplate(\'' + t.id + '\')"><i class="fas fa-rotate-left"></i></button>'
+                                : '<button class="btn btn-sm btn-ghost" style="color:var(--em-danger); border-color:var(--em-danger);" onclick="deleteTemplate(\'' + t.id + '\')"><i class="fas fa-trash"></i></button>') +
+                        '</div>' +
+                    '</div></div>';
+            }).join('');
+        }
+
+        function renderDocButtons() {
+            const wrap = document.getElementById('directDocTypeButtons');
+            if (!wrap) return;
+            wrap.innerHTML = docTemplates.map(function(t) {
+                return '<button class="btn btn-ghost" style="justify-content:flex-start;" onclick="generateDirectDocument(\'' + t.id + '\')"><i class="fas fa-file-lines"></i> ' + escapeHtml(t.name) + '</button>';
+            }).join('') +
+            '<button class="btn btn-sm btn-ghost" style="justify-content:center; margin-top:0.25rem;" onclick="navigateTo(\'templates\')"><i class="fas fa-pen-to-square"></i> Edit templates</button>';
+        }
+
+        function renderTokenPalette() {
+            const wrap = document.getElementById('templateTokenPalette');
+            if (!wrap) return;
+            wrap.innerHTML = TEMPLATE_TOKENS.map(function(t) {
+                return '<button type="button" class="btn btn-sm btn-ghost" style="font-size:0.7rem; padding:0.2rem 0.45rem;" onclick="insertTemplateToken(\'' + t.key + '\')" title="{{' + t.key + '}}">' + escapeHtml(t.label) + '</button>';
+            }).join('');
+        }
+
+        function insertTemplateToken(key) {
+            const body = document.getElementById('tplBody');
+            if (!body) return;
+            const token = '{{' + key + '}}';
+            const start = body.selectionStart || 0;
+            const end = body.selectionEnd || start;
+            body.value = body.value.slice(0, start) + token + body.value.slice(end);
+            body.focus();
+            body.selectionStart = body.selectionEnd = start + token.length;
+            updateTemplatePreview();
+        }
+
+        function sampleTemplateContext() {
+            const today = new Date().toLocaleDateString('en-ZA');
+            const until = new Date(Date.now() + 2 * 86400000).toLocaleDateString('en-ZA');
+            const fit = new Date(Date.now() + 3 * 86400000).toLocaleDateString('en-ZA');
+            return {
+                patient_name: 'Thandi Nkosi',
+                patient_name_upper: 'THANDI NKOSI',
+                date: today,
+                leave_days: '2',
+                unfit_from: today,
+                unfit_to: until,
+                fit_date: fit,
+                doctor_name: 'Dr Samukele Luzulane',
+                doctor_specialty: 'General Practitioner',
+                hpcsa: 'MP 1234567',
+                practice_number: PRACTICE.practiceNumber,
+                practice_address: PRACTICE.address,
+                practice_phone: PRACTICE.phone,
+                practice_contact: 'Practice Contact (Dr Samukele Luzulane): ' + PRACTICE.phone + ' | ' + PRACTICE.address + ' | PCNS ' + PRACTICE.practiceNumber,
+                clinical_context: 'Sore throat, fever and body aches for three days. No red flags on examination.',
+                medications: '1. Amoxicillin 500mg\n   Sig: Three times daily   Disp: 21',
+                soap_subjective: 'Three days of sore throat, fever and body aches.',
+                soap_objective: 'Temp 38.1 C, injected pharynx, no lymphadenopathy.',
+                soap_assessment: 'Acute bacterial pharyngitis.',
+                soap_plan: 'Amoxicillin 500mg TDS for 7 days, review if no improvement in 48 hours.',
+                'clinical details': ''
+            };
+        }
+
+        function updateTemplatePreview() {
+            const preview = document.getElementById('templatePreview');
+            const body = document.getElementById('tplBody');
+            if (!preview || !body) return;
+            preview.textContent = fillTemplate(body.value || 'Your document text will appear here.', sampleTemplateContext());
+        }
+
+        function openTemplateEditor(id) {
+            const tpl = templateById(id);
+            editingTemplateId = tpl ? tpl.id : null;
+            document.getElementById('templateModalTitle').textContent = tpl ? 'Edit template' : 'New template';
+            document.getElementById('tplName').value = tpl ? tpl.name : '';
+            document.getElementById('tplHeading').value = tpl ? (tpl.heading || '') : '';
+            document.getElementById('tplType').value = tpl ? (tpl.type || '') : 'Sick Note';
+            document.getElementById('tplBody').value = tpl ? tpl.body : '';
+            document.getElementById('tplResetBtn').style.display = tpl && tpl.builtin ? '' : 'none';
+            document.getElementById('tplDeleteBtn').style.display = tpl && !tpl.builtin ? '' : 'none';
+            renderTokenPalette();
+            updateTemplatePreview();
+            document.getElementById('templateModal').classList.remove('hidden');
+        }
+
+        function closeTemplateEditor() {
+            document.getElementById('templateModal').classList.add('hidden');
+            editingTemplateId = null;
+        }
+
+        function saveTemplateEditor() {
+            const name = document.getElementById('tplName').value.trim();
+            const heading = document.getElementById('tplHeading').value.trim();
+            const type = document.getElementById('tplType').value.trim() || 'Other';
+            const body = document.getElementById('tplBody').value;
+            if (!name) { notify('Give the template a name', 'error'); return; }
+            if (!body.trim()) { notify('The template body is empty', 'error'); return; }
+            const existing = templateById(editingTemplateId);
+            if (existing) {
+                existing.name = name;
+                existing.heading = heading || name.toUpperCase();
+                existing.type = type;
+                existing.body = body;
+            } else {
+                docTemplates.push({ id: 'custom-' + Date.now(), name: name, heading: heading || name.toUpperCase(), type: type, body: body, builtin: false });
+            }
+            persistDocTemplates();
+            renderTemplates();
+            renderDocButtons();
+            closeTemplateEditor();
+            notify('Template saved', 'success');
+        }
+
+        function newTemplate() { openTemplateEditor(null); }
+
+        function duplicateTemplate(id) {
+            const tpl = templateById(id);
+            if (!tpl) return;
+            const copy = JSON.parse(JSON.stringify(tpl));
+            copy.id = 'custom-' + Date.now();
+            copy.name = tpl.name + ' (copy)';
+            copy.builtin = false;
+            docTemplates.push(copy);
+            persistDocTemplates();
+            renderTemplates();
+            renderDocButtons();
+            notify('Template duplicated', 'success');
+            openTemplateEditor(copy.id);
+        }
+
+        function resetTemplate(id) {
+            const tpl = templateById(id);
+            const original = DEFAULT_TEMPLATES.find(function(d) { return d.id === id; });
+            if (!tpl || !original) { notify('Only built-in templates can be reset', 'error'); return; }
+            tpl.name = original.name;
+            tpl.heading = original.heading;
+            tpl.type = original.type;
+            tpl.body = original.body;
+            persistDocTemplates();
+            renderTemplates();
+            renderDocButtons();
+            notify('Template reset to default', 'success');
+        }
+
+        function deleteTemplate(id) {
+            const tpl = templateById(id);
+            if (!tpl) return;
+            if (tpl.builtin) { notify('Built-in templates can only be reset', 'error'); return; }
+            if (!confirm('Delete the template "' + tpl.name + '"?')) return;
+            docTemplates = docTemplates.filter(function(t) { return t.id !== id; });
+            persistDocTemplates();
+            renderTemplates();
+            renderDocButtons();
+            notify('Template deleted', 'success');
+        }
+
+        function resetTemplateToDefault() { if (editingTemplateId) { resetTemplate(editingTemplateId); openTemplateEditor(editingTemplateId); } }
+
+        function deleteEditingTemplate() {
+            if (!editingTemplateId) return;
+            deleteTemplate(editingTemplateId);
+            closeTemplateEditor();
+        }
+
+        function exportTemplates() {
+            const blob = new Blob([JSON.stringify(docTemplates, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'dow-document-templates.json';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(function() { URL.revokeObjectURL(link.href); }, 1000);
+            notify('Templates exported', 'success');
+        }
+
+        function importTemplates(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function() {
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    if (!Array.isArray(parsed) || !parsed.length || !parsed.every(function(t) { return t && t.id && t.body; })) {
+                        throw new Error('This is not a templates file');
+                    }
+                    docTemplates = parsed;
+                    persistDocTemplates();
+                    renderTemplates();
+                    renderDocButtons();
+                    notify('Imported ' + parsed.length + ' templates', 'success');
+                } catch (e) {
+                    notify('Import failed: ' + e.message, 'error');
+                }
+                input.value = '';
+            };
+            reader.readAsText(file);
+        }
+
         function applySignature(name) {
             const sig = localStorage.getItem('dow_signature_png');
             const img = document.getElementById('docSignature');
@@ -1099,20 +1518,6 @@
             apiCall('/api/profile/doctor/signature', { method: 'PUT', body: JSON.stringify({ signature: sig }) }).catch(() => {});
         }
 
-        function buildClinicalNote(patientName, today, context, prefix) {
-            const get = function(id) { const el = document.getElementById(prefix + id); return el ? el.value.trim() : ''; };
-            const subjective = get('Subjective') || context || 'Not specified.';
-            const objective = get('Objective') || 'Clinical findings to be documented.';
-            const assessment = get('Assessment') || 'Assessment to be documented.';
-            const plan = get('Plan') || 'Management plan to be documented.';
-            return 'CLINICAL NOTE\n\nPatient: ' + patientName + '\nDate: ' + today + '\n\n' +
-                'SUBJECTIVE (History):\n' + subjective + '\n\n' +
-                'OBJECTIVE (Examination & Findings):\n' + objective + '\n\n' +
-                'ASSESSMENT (Diagnosis):\n' + assessment + '\n\n' +
-                'PLAN (Management & Follow-up):\n' + plan + '\n\n' +
-                '---\nPractice Contact (Dr. Samukele Luzulane): 072 973 4610 | 136 2nd St, Randjespark, Midrand, 1685 | PCNS 1339370';
-        }
-
         let savedDocsItems = [];
         async function loadSavedDocs(type) {
             document.querySelectorAll('.doc-tab').forEach(function(b) {
@@ -1167,7 +1572,7 @@
         function closeViewDoc() { document.getElementById('viewDocModal').classList.add('hidden'); }
 
         async function saveConsultationDocument() {
-            const type = document.getElementById('docTitle').textContent;
+            const type = lastDocTitle || document.getElementById('docTitle').textContent;
             const content = document.getElementById('documentContent').textContent;
             const appt = currentAppointments.find(a => a.id === activeAppointmentId);
             
@@ -1219,7 +1624,7 @@
                 notify('Please select a patient', 'error');
                 return;
             }
-            const type = document.getElementById('directDocTitle').textContent;
+            const type = lastDocTitle || document.getElementById('directDocTitle').textContent;
             const content = document.getElementById('directDocumentContent').textContent;
             
             try {
@@ -1288,7 +1693,7 @@
                 return;
             }
             const patientName = select.options[select.selectedIndex].text;
-            const type = document.getElementById('directDocTitle').textContent;
+            const type = lastDocTitle || document.getElementById('directDocTitle').textContent;
             const content = document.getElementById('directDocumentContent').textContent;
             if (!content) {
                 notify('Generate a document first', 'error');
@@ -1352,7 +1757,8 @@
             document.querySelector(`[data-target="${t}"]`)?.classList.add('active');
             if (t === 'scripts') loadScripts();
             if (t === 'patients') loadPatients();
-            if (t === 'make-notes') populatePatientDropdown();
+            if (t === 'make-notes') { populatePatientDropdown(); renderDocButtons(); }
+            if (t === 'templates') renderTemplates();
             if (t === 'records') loadSavedDocs('');
             if (window.innerWidth <= 768) closeMobileMenu();
         }
@@ -1382,6 +1788,10 @@
         });
 
         document.querySelectorAll('.nav-item[data-target]').forEach(i => i.onclick = () => navigateTo(i.dataset.target));
+
+        docTemplates = loadDocTemplates();
+        renderTemplates();
+        renderDocButtons();
 
         init();
     </script>

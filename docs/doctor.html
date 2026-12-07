@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZX7H7BJ8XY"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZX7H7BJ8XY');
+</script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Profile | Doctors on Wheels</title>
+    <meta name="description" content="View a verified Doctors on Wheels provider: qualifications, areas served, consultation fees and how to book an online or in-person appointment.">
+    <meta property="og:type" content="profile">
+    <meta property="og:site_name" content="Doctors on Wheels">
+    <meta property="og:title" content="Doctor Profile | Doctors on Wheels">
+    <meta property="og:description" content="Verified providers, clear fees and consultation options across South Africa.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🩺</text></svg>">
+    <script src="config.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--primary:#0052cc;--primary-dark:#0747a6;--secondary:#00a3bf;--accent:#36b37e;--warning:#ffab00;--danger:#de350b;--light:#f4f5f7;--white:#fff;--text:#172b4d;--text-light:#6b778c;--border:#dfe1e6}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--light);color:var(--text);line-height:1.6}
+        .top-bar{background:var(--white);border-bottom:1px solid var(--border);padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+        .top-bar a.brand{font-size:1.2rem;font-weight:800;color:var(--primary);text-decoration:none}
+        .top-bar a.brand span{color:var(--secondary)}
+        .top-bar .back{color:var(--text-light);text-decoration:none;font-size:0.9rem;font-weight:600}
+        .top-bar .back:hover{color:var(--primary)}
+        .wrap{max-width:900px;margin:0 auto;padding:1.5rem}
+        .card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1rem}
+        .profile-head{display:flex;gap:1.25rem;align-items:center;flex-wrap:wrap}
+        .avatar{width:76px;height:76px;border-radius:50%;background:var(--light);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+        .avatar i{font-size:2rem;color:var(--text-light)}
+        .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+        .who{flex:1;min-width:220px}
+        h1{font-size:1.6rem;line-height:1.25;margin-bottom:0.3rem}
+        .meta{color:var(--text-light);font-size:0.95rem}
+        .meta i{width:1.1rem}
+        .badges{display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.5rem}
+        .badge{padding:0.2rem 0.65rem;border-radius:20px;font-size:0.72rem;font-weight:600;color:#fff;background:#6b778c}
+        .badge.ok{background:var(--accent)}
+        .badge.basic{background:var(--primary)}
+        .badge.on{background:var(--accent)}
+        h2{font-size:1.05rem;margin-bottom:0.6rem}
+        .section-note{font-size:0.78rem;color:var(--text-light);text-transform:uppercase;letter-spacing:0.04em;font-weight:700;margin-bottom:0.4rem}
+        .fees{list-style:none}
+        .fees li{display:flex;justify-content:space-between;gap:1rem;padding:0.6rem 0;border-bottom:1px solid var(--border);font-size:0.95rem}
+        .fees li:last-child{border-bottom:none}
+        .fees .amount{font-weight:700;color:var(--primary);white-space:nowrap}
+        .fees .tier-desc{display:block;color:var(--text-light);font-size:0.8rem}
+        .actions{display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem}
+        .btn{padding:0.75rem 1.4rem;border:none;border-radius:8px;font-weight:600;cursor:pointer;font-size:0.95rem;display:inline-flex;align-items:center;gap:0.5rem;text-decoration:none}
+        .btn-primary{background:var(--primary);color:#fff}
+        .btn-primary:hover{background:var(--primary-dark)}
+        .btn-secondary{background:var(--white);color:var(--text);border:1px solid var(--border)}
+        .btn-secondary:hover{border-color:var(--primary);color:var(--primary)}
+        .state{text-align:center;color:var(--text-light);padding:3rem 1rem}
+        .state i{font-size:2rem;margin-bottom:0.75rem;display:block}
+        .toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%) translateY(1rem);background:var(--text);color:#fff;padding:0.7rem 1.2rem;border-radius:8px;font-size:0.9rem;opacity:0;pointer-events:none;transition:all 0.25s ease;z-index:50}
+        .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+        @media (max-width:520px){h1{font-size:1.35rem}.wrap{padding:1rem}.card{padding:1.15rem}}
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <a class="brand" href="index.html">Doctors on <span>Wheels</span></a>
+        <a class="back" href="patient_dashboard.html"><i class="fas fa-arrow-left"></i> Find a doctor</a>
+    </div>
+
+    <div class="wrap" id="page">
+        <div class="state" id="loading"><i class="fas fa-circle-notch fa-spin"></i>Loading profile…</div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+<script>
+    const TIER_PRICE_FIELDS = {
+        VIDEO_CALL: 'video_call_price',
+        FULL_CONSULTATION: 'full_consultation_price',
+        PRESCRIPTION_REVIEW: 'prescription_review_price',
+        REPORT_ANALYSIS: 'report_analysis_price'
+    };
+    const TIER_FALLBACK_PRICES = { VIDEO_CALL: 400, FULL_CONSULTATION: 550, PRESCRIPTION_REVIEW: 80, REPORT_ANALYSIS: 120 };
+    const TIER_LABELS = {
+        VIDEO_CALL: ['Video consultation', '30 minutes, by secure video call'],
+        FULL_CONSULTATION: ['In-person consultation', '60 minutes at your home or the practice (callout fee applies)'],
+        PRESCRIPTION_REVIEW: ['Prescription review', 'Repeat script or medication check'],
+        REPORT_ANALYSIS: ['Report analysis', 'Review of test results or a medical report']
+    };
+
+    // Short, factual note on the city or area each provider works from.
+    const AREA_INFO = {
+        johannesburg: 'Johannesburg is a spread-out city, so most consultations here run as secure video calls that fit around work and traffic. In-person visits can be arranged when an examination has to be done by hand, with a callout fee added when the provider travels to you.',
+        sandton: 'Sandton is the northern business hub of Johannesburg, where patients tend to book around office hours. Video consultations cover the whole area, and in-person appointments can be arranged at your home or the practice with a callout fee.',
+        pretoria: 'Pretoria patients are served from the city centre out through the eastern and southern suburbs. Most consultations start as a video call, and in-person visits are arranged for cases that need a physical examination, with a callout fee.',
+        polokwane: 'Polokwane is the capital of Limpopo and patients travel in from across the province. Video consultations save that trip, while in-person visits are arranged for examinations that cannot be done remotely, with a callout fee.',
+        'cape town': 'Cape Town consultations reach from the CBD and Atlantic seaboard out to the southern suburbs and northern suburbs. Video calls handle most day-to-day care, and in-person visits can be arranged with a callout fee.',
+        durban: 'Durban patients are served along the Berea, the beachfront and the western suburbs. Video consultations cover most needs, and in-person appointments can be arranged at your home or the practice with a callout fee.',
+        rustenburg: 'Rustenburg sits in the platinum belt of the North West, and patients are seen both from the town and the surrounding mining towns. Video consultations keep follow-ups simple, and in-person appointments can be arranged with a callout fee.'
+    };
+    const AREA_FALLBACK = 'Consultations are available online across South Africa, with in-person appointments where the provider can travel to you (a callout fee applies).';
+
+    function offersInPerson(doctor) {
+        return !!doctor && doctor.offers_in_person !== false;
+    }
+
+    function tierPrice(doctor, tierId) {
+        const configured = Number(doctor[TIER_PRICE_FIELDS[tierId]]);
+        if (configured > 0) return configured;
+        return TIER_FALLBACK_PRICES[tierId] || 0;
+    }
+
+    function providerName(doctor) {
+        const name = String(doctor.name || '').trim();
+        const specialty = String(doctor.specialty || '').toLowerCase();
+        if (!name) return 'Provider';
+        if (/^(dr\.?|nurse|mr\.?|ms\.?|mrs\.?|prof\.?)\b/i.test(name)) return name;
+        if (specialty.includes('nurse')) return 'Nurse ' + name;
+        if (/orthotist|physiotherapist|dietitian/.test(specialty)) return name;
+        return 'Dr. ' + name;
+    }
+
+    function badgeHtml(status) {
+        const normalized = String(status || '').toLowerCase();
+        if (normalized === 'verified') return '<span class="badge ok"><i class="fas fa-shield-alt"></i> Verified</span>';
+        if (normalized === 'basic') return '<span class="badge basic"><i class="fas fa-check-circle"></i> Basic Verified</span>';
+        return '<span class="badge"><i class="fas fa-clock"></i> Pending verification</span>';
+    }
+
+    function escapeHtml(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function areaBlurb(area, doctor) {
+        const key = String(area || '').toLowerCase().trim();
+        if (!offersInPerson(doctor)) {
+            return (key ? 'Patients in ' + area : 'Patients') + ' are seen by secure video consultation. There is no in-person or home-visit option to book with this provider.';
+        }
+        if (!key) return AREA_FALLBACK;
+        if (AREA_INFO[key]) return AREA_INFO[key];
+        for (const city in AREA_INFO) {
+            if (key.includes(city)) return AREA_INFO[city];
+        }
+        return 'Patients in ' + area + ' are seen by video consultation, with in-person appointments arranged where the provider can travel to you (a callout fee applies).';
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function shareUrl(doctor) {
+        return window.location.origin + window.location.pathname + '?id=' + encodeURIComponent(doctor.id);
+    }
+
+    async function copyLink(doctor) {
+        const url = shareUrl(doctor);
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(url);
+            } else {
+                const field = document.createElement('textarea');
+                field.value = url;
+                field.setAttribute('readonly', '');
+                field.style.position = 'fixed';
+                field.style.opacity = '0';
+                document.body.appendChild(field);
+                field.select();
+                document.execCommand('copy');
+                document.body.removeChild(field);
+            }
+            showToast('Link copied');
+        } catch (e) {
+            showToast('Copy failed — link is in the address bar');
+        }
+    }
+
+    async function shareProfile(doctor) {
+        const url = shareUrl(doctor);
+        const title = providerName(doctor) + ' · Doctors on Wheels';
+        const text = providerName(doctor) + ' — ' + (doctor.specialty || 'Healthcare provider') + (doctor.area ? ', ' + doctor.area : '');
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: title, text: text, url: url });
+                return;
+            } catch (e) {
+                if (e && e.name === 'AbortError') return;
+            }
+        }
+        copyLink(doctor);
+    }
+
+    function renderError(message) {
+        document.getElementById('page').innerHTML =
+            '<div class="card state"><i class="fas fa-user-slash"></i>' + escapeHtml(message) +
+            '<div class="actions" style="justify-content:center"><a class="btn btn-secondary" href="patient_dashboard.html">Browse all providers</a></div></div>';
+    }
+
+    function render(doctor) {
+        const name = providerName(doctor);
+        const specialty = escapeHtml(doctor.specialty || 'Healthcare provider');
+        const area = escapeHtml(String(doctor.area || '').trim());
+        const isOnline = doctor.is_online !== false;
+        const bio = String(doctor.bio || '').trim();
+        const fees = Object.keys(TIER_PRICE_FIELDS).filter(tierId => tierId !== 'FULL_CONSULTATION' || offersInPerson(doctor)).map(tierId =>
+            '<li><span>' + TIER_LABELS[tierId][0] + '<span class="tier-desc">' + TIER_LABELS[tierId][1] + '</span></span>' +
+            '<span class="amount">R' + tierPrice(doctor, tierId) + '</span></li>'
+        ).join('');
+
+        document.title = name + (specialty ? ' · ' + doctor.specialty : '') + (area ? ' · ' + area : '') + ' | Doctors on Wheels';
+        const setMeta = (selector, value) => { const el = document.querySelector(selector); if (el) el.setAttribute('content', value); };
+        const summary = name + ' — ' + (doctor.specialty || 'healthcare provider') + (area ? ' serving ' + area : '') + '. Video consultations from R' + tierPrice(doctor, 'VIDEO_CALL') + (offersInPerson(doctor) ? ', in-person from R' + tierPrice(doctor, 'FULL_CONSULTATION') : ', video consultations only') + '.';
+        setMeta('meta[name="description"]', summary);
+        setMeta('meta[property="og:title"]', name + ' | Doctors on Wheels');
+        setMeta('meta[property="og:description"]', summary);
+        const canonical = document.querySelector('link[rel="canonical"]');
+        if (canonical) canonical.setAttribute('href', shareUrl(doctor));
+
+        const avatar = doctor.photo_url
+            ? '<img src="' + escapeHtml(doctor.photo_url) + '" alt="' + escapeHtml(name) + '">'
+            : '<i class="fas fa-user-md"></i>';
+
+        document.getElementById('page').innerHTML =
+            '<div class="card">' +
+                '<div class="profile-head">' +
+                    '<div class="avatar">' + avatar + '</div>' +
+                    '<div class="who">' +
+                        '<h1>' + escapeHtml(name) + '</h1>' +
+                        '<div class="meta"><i class="fas fa-stethoscope"></i> ' + specialty + '</div>' +
+                        '<div class="meta"><i class="fas fa-map-marker-alt"></i> ' + (area || 'Online consultations') + '</div>' +
+                        '<div class="badges">' + badgeHtml(doctor.verification_status) +
+                            '<span class="badge ' + (isOnline ? 'on' : '') + '">' + (isOnline ? 'Available online now' : 'Currently offline') + '</span>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="actions">' +
+                    '<a class="btn btn-primary" href="patient_dashboard.html?doctor=' + encodeURIComponent(doctor.id) + '"><i class="fas fa-calendar-check"></i> Book an appointment</a>' +
+                    '<button class="btn btn-secondary" onclick="shareProfile(window.__currentDoctor)"><i class="fas fa-share-alt"></i> Share profile</button>' +
+                    '<button class="btn btn-secondary" onclick="copyLink(window.__currentDoctor)"><i class="fas fa-link"></i> Copy link</button>' +
+                '</div>' +
+            '</div>' +
+            '<div class="card">' +
+                '<h2>About ' + escapeHtml(name) + '</h2>' +
+                (bio
+                    ? '<p>' + escapeHtml(bio) + '</p>'
+                    : '<p>' + escapeHtml(name) + ' is a ' + specialty + ' consulting through Doctors on Wheels' + (area ? ', working with patients in ' + area : '') + '. Every consultation is booked, paid for and documented in one place, with scripts sent to the pharmacy you choose.</p>') +
+            '</div>' +
+            '<div class="card">' +
+                '<div class="section-note">Where patients are seen</div>' +
+                '<h2>' + (area ? 'Consulting in ' + area : 'Consulting online') + '</h2>' +
+                '<p>' + escapeHtml(areaBlurb(doctor.area, doctor)) + '</p>' +
+
+            '</div>' +
+            '<div class="card">' +
+                '<h2>Fees</h2>' +
+                '<ul class="fees">' + fees + '</ul>' +
+            '</div>';
+
+        window.__currentDoctor = doctor;
+    }
+
+    async function load() {
+        const params = new URLSearchParams(window.location.search);
+        const id = String(params.get('id') || '').trim();
+        if (!id) { renderError('No provider selected.'); return; }
+        try {
+            const response = await fetch('/api/doctors/' + encodeURIComponent(id));
+            if (!response.ok) throw new Error('not found');
+            const doctor = await response.json();
+            if (!doctor || !doctor.id) throw new Error('not found');
+            render(doctor);
+        } catch (e) {
+            renderError('This provider profile could not be found.');
+        }
+    }
+
+    load();
+</script>
+</body>
+</html>
