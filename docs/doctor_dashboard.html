@@ -44,9 +44,9 @@
 
         .nav-section { padding: 1rem 0; flex: 1; overflow-y: auto; }
         .nav-label { padding: 1rem 1.5rem 0.5rem; font-size: 0.7rem; font-weight: 800; color: var(--em-text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
-        .nav-item { padding: 0.75rem 1.5rem; display: flex; align-items: center; gap: 0.75rem; color: var(--em-text-main); cursor: pointer; font-weight: 500; font-size: 0.9rem; transition: 0.2s; }
+        .nav-item { padding: 0.6rem 1rem; margin: 0.25rem 0.75rem; border-radius: 8px; display: flex; align-items: center; gap: 0.75rem; color: var(--em-text-main); cursor: pointer; font-weight: 500; font-size: 0.9rem; transition: 0.2s; }
         .nav-item:hover { background: var(--em-light-blue); color: var(--em-blue); }
-        .nav-item.active { background: var(--em-blue); color: white; }
+        .nav-item.active { background: var(--em-blue); color: white; border-radius: 999px; }
         .nav-item i { width: 20px; text-align: center; font-size: 1rem; }
 
         /* Main Content */
@@ -97,28 +97,20 @@
         /* Mobile */
         .hamburger { display: none; align-items: center; justify-content: center; width: 40px; height: 40px; border: none; background: transparent; color: var(--em-text-main); font-size: 1.4rem; cursor: pointer; border-radius: 8px; }
         .hamburger:hover { background: var(--em-light-blue); color: var(--em-blue); }
-        .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); z-index: 800; }
+        .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); z-index: 950; }
         .sidebar-overlay.active { display: block; }
-
-        /* Signature Pad */
-        .sig-canvas { display: block; width: 100%; height: 200px; border: 2px dashed var(--em-border); border-radius: 8px; background: white; touch-action: none; cursor: crosshair; }
-
-        @media (max-width: 768px) {
+        @media (max-width: 1024px) {
+            .sidebar { display: none; }
+            .sidebar.mobile-open { display: flex !important; }
+            .main-stage { margin-left: 0; }
+            .hamburger { display: flex !important; }
+        }
             .sidebar { display: none; }
             .sidebar.mobile-open { display: flex !important; transform: translateX(0) !important; }
             .main-stage { margin-left: 0; }
             .header { padding: 0 1rem; }
             .hamburger { display: flex !important; }
-            .search-bar { display: none; }
-            .content { padding: 1rem; }
-            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
-            .modal-body { grid-template-columns: 1fr; gap: 1rem; }
-            .modal-content { max-width: 100%; }
-            .hub-grid, .make-notes-grid { grid-template-columns: 1fr !important; gap: 1rem !important; }
-            .med-row, .direct-med-row { grid-template-columns: repeat(2, 1fr) !important; }
-            .doc-type-grid { grid-template-columns: 1fr 1fr !important; }
-            .em-card { overflow-x: auto; }
-            .sig-canvas { height: 160px; }
+.search-bar { display: none; }
          }
 
          /* Splash Screen */
@@ -152,6 +144,7 @@
             <div class="sidebar-brand">
                 <i class="fas fa-notes-medical"></i>
                 <h1>Doctors on Wheels</h1>
+                <button class="sidebar-close" onclick="closeMobileMenu()" aria-label="Close menu" style="margin-left:auto;background:none;border:none;font-size:1.4rem;cursor:pointer;">&times;</button>
             </div>
             <nav class="nav-section">
                 <div class="nav-label">EM Guidance</div>
@@ -167,7 +160,6 @@
                 <div class="nav-item" data-target="pricing"><i class="fas fa-coins"></i> Billing</div>
                 <div class="nav-item" data-target="make-notes"><i class="fas fa-file-signature"></i> Create Notes & Letters</div>
                 <div class="nav-item" data-target="templates"><i class="fas fa-file-pdf"></i> Document Templates</div>
-                <div class="nav-item" data-target="records"><i class="fas fa-folder-open"></i> Saved Documents</div>
             </nav>
             <div style="padding: 1.5rem; border-top: 1px solid var(--em-border);">
                 <div class="nav-item" onclick="handleLogout()" style="color: var(--em-danger);"><i class="fas fa-sign-out"></i> Log Out</div>
@@ -177,15 +169,20 @@
         <main class="main-stage">
             <header class="header">
                 <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Toggle menu"><i class="fas fa-bars"></i></button>
+                <div class="header-brand" style="display:flex;align-items:center;gap:0.5rem;font-weight:700;color:var(--em-blue);"><i class="fas fa-notes-medical"></i> Doctors on Wheels</div>
                 <div class="search-bar">
                     <i class="fas fa-search"></i>
                     <input type="text" placeholder="Find guidance, drugs, or patient files...">
                 </div>
                 <div style="display:flex; align-items:center; gap:1.5rem;">
-                    <div style="font-weight:700; color:var(--em-blue); font-size:0.85rem;" id="sttBalance">0.00 STT</div>
-                    <div style="text-align:right;">
-                        <div style="font-weight:600; font-size:0.85rem;" id="displayDocName">Dr. Sarah Smith</div>
-                        <div style="font-size:0.7rem; color:var(--em-text-muted);">Verified Provider</div>
+                    <div style="font-weight:700; color:var(--em-blue); font-size:0.85rem;" id="sttBalance" title="Available STT token balance">0.00 STT</div>
+                    <div style="display:flex;align-items:center;gap:0.5rem;">
+                        <div style="width:32px;height:32px;border-radius:50%;background:var(--em-blue);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;">DS</div>
+                        <div style="text-align:right;">
+                            <div style="font-weight:600; font-size:0.85rem;" id="displayDocName">Dr. Sarah Smith</div>
+                            <div style="font-size:0.7rem; color:var(--em-text-muted);">Verified Provider</div>
+                        </div>
+                        <i class="fas fa-chevron-down" style="font-size:0.7rem;color:var(--em-text-muted);"></i>
                     </div>
                 </div>
             </header>
@@ -201,7 +198,7 @@
                         <div class="stat-card"><div class="stat-val" id="countCredits">R 0</div><div class="stat-lab">Practice Revenue</div></div>
                     </div>
 
-                    <div class="hub-grid" style="display:grid; grid-template-columns: 2fr 1fr; gap:1.5rem;">
+                    <div style="display:grid; grid-template-columns: 2fr 1fr; gap:1.5rem;">
                         <div class="em-card">
                             <div class="card-header">Priority Triage Queue</div>
                             <div id="pendingList" style="padding:0;"></div>
@@ -259,7 +256,7 @@
                 <!-- VIEW: CREATE NOTES & LETTERS -->
                 <section id="view-make-notes" class="hidden">
                     <div class="page-title"><h2>Create Clinical Notes & Letters</h2></div>
-                    <div class="make-notes-grid" style="display:grid; grid-template-columns: 1fr 1.3fr; gap:2rem; align-items:start;">
+                    <div style="display:grid; grid-template-columns: 1fr 1.3fr; gap:2rem; align-items:start;">
                         <!-- Input Card -->
                         <div class="em-card">
                             <div class="card-header">Document Parameters</div>
@@ -271,52 +268,14 @@
                                     </select>
                                 </div>
                                 <div class="form-group" style="margin-bottom: 1.5rem;">
-                                    <label class="nav-label" style="padding:0; margin-bottom:0.5rem; display:block;">Sick leave days <span style="font-weight:400; color:var(--em-text-muted);">(used by sick notes)</span></label>
-                                    <input type="number" id="directSickDays" min="1" max="90" step="1" value="2" style="width:100%; padding:0.75rem; border:1px solid var(--em-border); border-radius:8px; font-size:0.9rem; background:white;">
-                                </div>
-                                <div class="form-group" style="margin-bottom: 1.5rem;">
                                     <label class="nav-label" style="padding:0; margin-bottom:0.5rem; display:block;">Clinical Details / Context</label>
                                     <textarea id="directScribeContext" style="width:100%; padding:0.75rem; border:1px solid var(--em-border); border-radius:8px; font-size:0.9rem;" rows="5" placeholder="Include any consultation notes, diagnoses, or instructions..."></textarea>
                                 </div>
-                                <div id="directPrescriptionFields" class="hidden" style="margin-bottom:1rem; padding:0.75rem; background:var(--em-light-blue); border-radius:8px; border:1px solid var(--em-blue);">
-                                    <div style="font-size:0.75rem; font-weight:700; color:var(--em-blue); margin-bottom:0.5rem; text-transform:uppercase;">
-                                        <i class="fas fa-prescription"></i> Medication Details
-                                    </div>
-                                    <div id="directMedList">
-                                        <div class="direct-med-row" style="display:grid; grid-template-columns:2fr 1fr 1fr 1fr 40px; gap:0.4rem; margin-bottom:0.4rem; align-items:center;">
-                                            <input class="dmed-name" style="padding:0.4rem; border:1px solid var(--em-border); border-radius:4px; font-size:0.85rem;" placeholder="Medication name">
-                                            <input class="dmed-dose" style="padding:0.4rem; border:1px solid var(--em-border); border-radius:4px; font-size:0.85rem;" placeholder="Dose">
-                                            <input class="dmed-freq" style="padding:0.4rem; border:1px solid var(--em-border); border-radius:4px; font-size:0.85rem;" placeholder="Frequency">
-                                            <input class="dmed-qty" style="padding:0.4rem; border:1px solid var(--em-border); border-radius:4px; font-size:0.85rem;" placeholder="Qty">
-                                            <button class="btn btn-sm btn-danger" onclick="this.closest('.direct-med-row').remove()" style="padding:0.2rem 0.4rem;">&times;</button>
-                                        </div>
-                                    </div>
-                                    <button class="btn btn-sm btn-ghost" onclick="addDirectMedRow()" style="margin-top:0.3rem;"><i class="fas fa-plus"></i> Add Medication</button>
+                                <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                                    <button class="btn btn-ghost" onclick="generateDirectDocument('Sick Note')"><i class="fas fa-bed"></i> Generate Sick Note</button>
+                                    <button class="btn btn-ghost" onclick="generateDirectDocument('Prescription')"><i class="fas fa-pills"></i> Generate Prescription</button>
+                                    <button class="btn btn-ghost" onclick="generateDirectDocument('Referral Letter')"><i class="fas fa-file-export"></i> Generate Referral Letter</button>
                                 </div>
-                                <div id="directSoapFields" class="hidden" style="margin-bottom:1rem; padding:0.75rem; background:var(--em-light-blue); border-radius:8px; border:1px solid var(--em-blue);">
-                                    <div style="font-size:0.75rem; font-weight:700; color:var(--em-blue); margin-bottom:0.5rem; text-transform:uppercase;">
-                                        <i class="fas fa-clipboard-list"></i> SOAP Note Structure
-                                    </div>
-                                    <div style="display:grid; gap:0.75rem;">
-                                        <div>
-                                            <label class="nav-label" style="padding:0; margin-bottom:0.25rem; display:block;">Subjective (History)</label>
-                                            <textarea id="directSoapSubjective" style="width:100%; padding:0.5rem; border:1px solid var(--em-border); border-radius:6px; font-size:0.85rem;" rows="2" placeholder="Chief complaint, history of present illness..."></textarea>
-                                        </div>
-                                        <div>
-                                            <label class="nav-label" style="padding:0; margin-bottom:0.25rem; display:block;">Objective (Examination &amp; Findings)</label>
-                                            <textarea id="directSoapObjective" style="width:100%; padding:0.5rem; border:1px solid var(--em-border); border-radius:6px; font-size:0.85rem;" rows="2" placeholder="Vitals, examination findings, investigations..."></textarea>
-                                        </div>
-                                        <div>
-                                            <label class="nav-label" style="padding:0; margin-bottom:0.25rem; display:block;">Assessment (Diagnosis)</label>
-                                            <textarea id="directSoapAssessment" style="width:100%; padding:0.5rem; border:1px solid var(--em-border); border-radius:6px; font-size:0.85rem;" rows="2" placeholder="Working diagnosis / differential diagnosis..."></textarea>
-                                        </div>
-                                        <div>
-                                            <label class="nav-label" style="padding:0; margin-bottom:0.25rem; display:block;">Plan (Management &amp; Follow-up)</label>
-                                            <textarea id="directSoapPlan" style="width:100%; padding:0.5rem; border:1px solid var(--em-border); border-radius:6px; font-size:0.85rem;" rows="2" placeholder="Treatment, medications, investigations, follow-up..."></textarea>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div id="directDocTypeButtons" style="display:flex; flex-direction:column; gap:0.75rem;"></div>
                             </div>
                         </div>
 
@@ -332,7 +291,7 @@
                                             <div>
                                                 <h2 style="margin:0; font-weight:800; color:var(--em-blue); text-transform:uppercase; letter-spacing:1px; font-size:1.4rem;">Doctors on Wheels</h2>
                                                 <p style="font-size:0.8rem; color:#666; margin:0;">24/7 Mobile Medical Excellence | South Africa</p>
-                                <p style="font-size:0.8rem; color:#333; margin:0; font-weight:600;">Dr Samukele Luzulane · 136 2nd St, Randjespark, Midrand, 1685 · PCNS 1339370 · 072 973 4610</p>
+                                                <p style="font-size:0.8rem; color:#333; margin:0; font-weight:600;">Dr Sam: 072 973 4610 | Doctorsonwheels@outlook.com</p>
                                             </div>
                                         </div>
                                         <div style="text-align:right; font-size:0.85rem;">
@@ -360,30 +319,23 @@
                                                 <p><strong>Location:</strong> Digital Consultation / Home Visit</p>
                                             </div>
                                             <div style="text-align:center;">
-                                                <div style="min-height:3.5rem; display:flex; align-items:flex-end; justify-content:center; border-bottom:1px solid #333; margin-bottom:0.4rem; padding:0 1rem;">
-                                                    <img id="directDocSignature" alt="Signature" style="max-height:3rem; max-width:160px; display:none;">
-                                                </div>
-                                                <div id="directDocSignatureName" style="font-size:0.85rem; color:#333; font-weight:600;"></div>
+                                                <div style="font-family:'Dancing Script', cursive; font-size:1.5rem; border-bottom:1px solid #333; margin-bottom:0.5rem; padding:0 1rem;" id="directDocSignature"></div>
                                                 <p style="font-size:0.8rem; color:#666;">Electronically Signed</p>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div style="display:flex; flex-direction:column; gap:0.75rem; margin-top:1.25rem;">
-                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+                                    
+                                    <div style="display:flex; flex-direction:column; gap:0.75rem; margin-top:2rem;">
                                         <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="downloadDirectDocument()">
                                             <i class="fas fa-download"></i> Download PDF
                                         </button>
-                                        <button class="btn btn-ghost" style="width:100%; justify-content:center;" onclick="openSignatureModal()">
-                                            <i class="fas fa-pen-nib"></i> Draw Signature
+                                        <button class="btn btn-ghost" style="width:100%; justify-content:center;" onclick="emailDirectDocument()">
+                                            <i class="fas fa-envelope"></i> Email to Patient
+                                        </button>
+                                        <button class="btn btn-ghost" style="width:100%; justify-content:center;" onclick="saveDirectDocument()">
+                                            <i class="fas fa-save"></i> Save to Records
                                         </button>
                                     </div>
-                                    <button class="btn btn-ghost" style="width:100%; justify-content:center;" onclick="emailDirectDocument()">
-                                        <i class="fas fa-envelope"></i> Email to Patient
-                                    </button>
-                                    <button class="btn btn-ghost" style="width:100%; justify-content:center;" onclick="saveDirectDocument()">
-                                        <i class="fas fa-save"></i> Save to Records
-                                    </button>
                                 </div>
                                 <div id="directPreviewPlaceholder" style="text-align:center; padding:5rem 2rem; color:var(--em-text-muted);">
                                     <i class="fas fa-file-signature" style="font-size:4rem; margin-bottom:1rem; opacity:0.3;"></i>
@@ -396,38 +348,31 @@
                 
                 <!-- VIEW: DOCUMENT TEMPLATES -->
                 <section id="view-templates" class="hidden">
-                    <div class="page-title"><h2>Document Templates</h2></div>
-                    <div class="em-card" style="margin-bottom:1.5rem;">
-                        <div class="card-body" style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
-                            <div style="flex:1; min-width:260px;">
-                                <h4 style="margin-bottom:0.35rem;">Your letterhead, your wording</h4>
-                                <p style="margin:0; font-size:0.88rem; color:var(--em-text-muted);">Every document is generated from one of these templates. Click a field to drop it into the text, then edit the wording, heading and type to match your practice. Templates are saved in this browser for your login.</p>
-                            </div>
-                            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                                <button class="btn btn-ghost btn-sm" onclick="exportTemplates()"><i class="fas fa-file-export"></i> Export</button>
-                                <button class="btn btn-ghost btn-sm" onclick="document.getElementById('templatesImportFile').click()"><i class="fas fa-file-import"></i> Import</button>
-                                <input type="file" id="templatesImportFile" accept="application/json,.json" style="display:none" onchange="importTemplates(this)">
-                                <button class="btn btn-primary btn-sm" onclick="newTemplate()"><i class="fas fa-plus"></i> New template</button>
+                    <div class="page-title"><h2>Document Templates & Forms</h2></div>
+                    <div class="script-grid">
+                        <div class="em-card">
+                            <div class="card-body" style="text-align:center; padding:2rem;">
+                                <i class="fas fa-file-medical-alt" style="font-size:3rem; color:var(--em-blue); margin-bottom:1rem;"></i>
+                                <h3 style="margin-bottom:0.5rem;">Medical Certificate</h3>
+                                <p style="font-size:0.85rem; color:var(--em-text-muted); margin-bottom:1.5rem;">Standard Medical Certificate (Sick Note) template.</p>
+                                <a href="medical_certificate.pdf" target="_blank" class="btn btn-primary"><i class="fas fa-download"></i> View / Download</a>
                             </div>
                         </div>
-                    </div>
-                    <div id="templateList" class="script-grid"></div>
-                </section>
-
-                <!-- VIEW: SAVED DOCUMENTS -->
-                <section id="view-records" class="hidden">
-                    <div class="page-title"><h2>Saved Documents</h2></div>
-                    <div class="em-card">
-                        <div class="card-header">Filter by document type</div>
-                        <div class="card-body">
-                            <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.5rem;">
-                                <button class="btn btn-sm btn-primary doc-tab active" data-type="" onclick="loadSavedDocs('')">All</button>
-                                <button class="btn btn-sm btn-ghost doc-tab" data-type="Clinical Note" onclick="loadSavedDocs('Clinical Note')">Clinical Notes</button>
-                                <button class="btn btn-sm btn-ghost doc-tab" data-type="Sick Note" onclick="loadSavedDocs('Sick Note')">Sick Notes</button>
-                                <button class="btn btn-sm btn-ghost doc-tab" data-type="Referral Letter" onclick="loadSavedDocs('Referral Letter')">Referrals</button>
-                                <button class="btn btn-sm btn-ghost doc-tab" data-type="Prescription" onclick="loadSavedDocs('Prescription')">Prescriptions</button>
+                        <div class="em-card">
+                            <div class="card-body" style="text-align:center; padding:2rem;">
+                                <i class="fas fa-prescription-bottle-medical" style="font-size:3rem; color:var(--em-blue); margin-bottom:1rem;"></i>
+                                <h3 style="margin-bottom:0.5rem;">Prescription Form</h3>
+                                <p style="font-size:0.85rem; color:var(--em-text-muted); margin-bottom:1.5rem;">Official prescription form and medicine schedule template.</p>
+                                <a href="prescription.pdf" target="_blank" class="btn btn-primary"><i class="fas fa-download"></i> View / Download</a>
                             </div>
-                            <div id="savedDocsList"></div>
+                        </div>
+                        <div class="em-card">
+                            <div class="card-body" style="text-align:center; padding:2rem;">
+                                <i class="fas fa-file-export" style="font-size:3rem; color:var(--em-blue); margin-bottom:1rem;"></i>
+                                <h3 style="margin-bottom:0.5rem;">Referral Letter</h3>
+                                <p style="font-size:0.85rem; color:var(--em-text-muted); margin-bottom:1.5rem;">Patient referral letter template for specialists.</p>
+                                <a href="referral_letter.pdf" target="_blank" class="btn btn-primary"><i class="fas fa-download"></i> View / Download</a>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -465,68 +410,23 @@
                         <i class="fas fa-magic"></i> AI Scribe Context
                     </div>
                     <textarea id="scribeContext" style="width:100%; padding:0.75rem; border:1px solid var(--em-border); border-radius:8px; font-size:0.9rem;" rows="3" placeholder="Notes from consultation to include in document..."></textarea>
-                    <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.6rem; font-size:0.8rem; color:var(--em-blue); font-weight:600;">
-                        <label for="sickDays" style="margin:0;">Sick leave days</label>
-                        <input type="number" id="sickDays" min="1" max="90" step="1" value="2" style="width:80px; padding:0.3rem 0.45rem; border:1px solid var(--em-border); border-radius:6px; font-size:0.8rem; background:white; color:var(--em-text-main);">
-                    </div>
                 </div>
                 
-                <div class="doc-type-grid" style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:0.5rem; margin-bottom:1.5rem;">
-                    <button class="btn btn-ghost btn-sm" onclick="generateDocument('Sick Note')"><i class="fas fa-bed"></i> Sick Note</button>
-                    <button class="btn btn-ghost btn-sm" onclick="showPrescriptionFields(); generateDocument('Prescription')"><i class="fas fa-pills"></i> Prescription</button>
-                    <button class="btn btn-ghost btn-sm" onclick="generateDocument('Referral Letter')"><i class="fas fa-file-export"></i> Referral</button>
-                    <button class="btn btn-ghost btn-sm" onclick="generateDocument('Clinical Note')"><i class="fas fa-notes-medical"></i> Clinical Note</button>
-                </div>
-
-                <div id="prescriptionFields" class="hidden" style="margin-bottom:1.5rem; padding:1rem; background:var(--em-light-blue); border-radius:8px; border:1px solid var(--em-blue);">
-                    <div style="font-size:0.8rem; font-weight:700; color:var(--em-blue); margin-bottom:0.75rem; text-transform:uppercase;">
-                        <i class="fas fa-prescription"></i> Medication Details
-                    </div>
-                    <div id="medList">
-                        <div class="med-row" style="display:grid; grid-template-columns:2fr 1fr 1fr 1fr 40px; gap:0.5rem; margin-bottom:0.5rem; align-items:center;">
-                            <input class="med-name" style="padding:0.4rem; border:1px solid var(--em-border); border-radius:4px; font-size:0.85rem;" placeholder="Medication name">
-                            <input class="med-dose" style="padding:0.4rem; border:1px solid var(--em-border); border-radius:4px; font-size:0.85rem;" placeholder="Dose (e.g. 500mg)">
-                            <input class="med-freq" style="padding:0.4rem; border:1px solid var(--em-border); border-radius:4px; font-size:0.85rem;" placeholder="Frequency">
-                            <input class="med-qty" style="padding:0.4rem; border:1px solid var(--em-border); border-radius:4px; font-size:0.85rem;" placeholder="Quantity">
-                            <button class="btn btn-sm btn-danger" onclick="this.closest('.med-row').remove()" style="padding:0.3rem;">&times;</button>
-                        </div>
-                    </div>
-                    <button class="btn btn-sm btn-ghost" onclick="addMedRow()" style="margin-top:0.5rem;"><i class="fas fa-plus"></i> Add Medication</button>
-                </div>
-
-                <div id="soapFields" class="hidden" style="margin-bottom:1.5rem; padding:1rem; background:var(--em-light-blue); border-radius:8px; border:1px solid var(--em-blue);">
-                    <div style="font-size:0.8rem; font-weight:700; color:var(--em-blue); margin-bottom:0.75rem; text-transform:uppercase;">
-                        <i class="fas fa-clipboard-list"></i> SOAP Note Structure
-                    </div>
-                    <div style="display:grid; gap:0.75rem;">
-                        <div>
-                            <label class="nav-label" style="padding:0; margin-bottom:0.25rem; display:block;">Subjective (History)</label>
-                            <textarea id="soapSubjective" style="width:100%; padding:0.6rem; border:1px solid var(--em-border); border-radius:6px; font-size:0.85rem;" rows="2" placeholder="Chief complaint, history of present illness, review of systems..."></textarea>
-                        </div>
-                        <div>
-                            <label class="nav-label" style="padding:0; margin-bottom:0.25rem; display:block;">Objective (Examination &amp; Findings)</label>
-                            <textarea id="soapObjective" style="width:100%; padding:0.6rem; border:1px solid var(--em-border); border-radius:6px; font-size:0.85rem;" rows="2" placeholder="Vitals, examination findings, investigations..."></textarea>
-                        </div>
-                        <div>
-                            <label class="nav-label" style="padding:0; margin-bottom:0.25rem; display:block;">Assessment (Diagnosis)</label>
-                            <textarea id="soapAssessment" style="width:100%; padding:0.6rem; border:1px solid var(--em-border); border-radius:6px; font-size:0.85rem;" rows="2" placeholder="Working diagnosis / differential diagnosis..."></textarea>
-                        </div>
-                        <div>
-                            <label class="nav-label" style="padding:0; margin-bottom:0.25rem; display:block;">Plan (Management &amp; Follow-up)</label>
-                            <textarea id="soapPlan" style="width:100%; padding:0.6rem; border:1px solid var(--em-border); border-radius:6px; font-size:0.85rem;" rows="2" placeholder="Treatment, medications, investigations, follow-up..."></textarea>
-                        </div>
-                    </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:1rem; margin-bottom:1.5rem;">
+                    <button class="btn btn-ghost" onclick="generateDocument('Sick Note')"><i class="fas fa-bed"></i> Sick Note</button>
+                    <button class="btn btn-ghost" onclick="generateDocument('Prescription')"><i class="fas fa-pills"></i> Prescription</button>
+                    <button class="btn btn-ghost" onclick="generateDocument('Referral Letter')"><i class="fas fa-file-export"></i> Referral</button>
                 </div>
 
                 <div id="documentPreview" class="hidden" style="border:1px solid var(--em-border); padding:2rem; background:white; font-family:'Times New Roman', serif; position:relative; min-height:500px; box-shadow: inset 0 0 10px rgba(0,0,0,0.05);">
                     <!-- Header -->
                     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #333; padding-bottom:1.5rem; margin-bottom:2rem;">
                         <div style="display:flex; align-items:center; gap:1rem;">
-                            <div style="width:80px; height:80px; background:var(--em-blue); color:white; display:flex; align-items:center; justify-content:center; border-radius:12px; font-weight:800; font-size:1.5rem;">DoW</div>
+                            <img src="/WhatsApp Image 2026-06-01 at 15.56.03.jpeg" style="height:80px; object-fit:contain;" alt="Doctors on Wheels Logo">
                             <div>
                                 <h2 style="margin:0; font-weight:800; color:var(--em-blue); text-transform:uppercase; letter-spacing:1px;">Doctors on Wheels</h2>
                                 <p style="font-size:0.8rem; color:#666; margin:0;">24/7 Mobile Medical Excellence | South Africa</p>
-                                                <p style="font-size:0.8rem; color:#333; margin:0; font-weight:600;">Dr Samukele Luzulane · 136 2nd St, Randjespark, Midrand, 1685 · PCNS 1339370 · 072 973 4610</p>
+                                <p style="font-size:0.8rem; color:#333; margin:0; font-weight:600;">Dr Sam: 072 973 4610 | Doctorsonwheels@outlook.com</p>
                             </div>
                         </div>
                         <div style="text-align:right; font-size:0.85rem;">
@@ -554,107 +454,15 @@
                                 <p><strong>Location:</strong> Digital Consultation / Home Visit</p>
                             </div>
                             <div style="text-align:center;">
-                                <div style="min-height:3.5rem; display:flex; align-items:flex-end; justify-content:center; border-bottom:1px solid #333; margin-bottom:0.4rem; padding:0 1rem;">
-                                    <img id="docSignature" alt="Signature" style="max-height:3rem; max-width:160px; display:none;">
-                                </div>
-                                <div id="docSignatureName" style="font-size:0.85rem; color:#333; font-weight:600;"></div>
+                                <div style="font-family:'Dancing Script', cursive; font-size:1.5rem; border-bottom:1px solid #333; margin-bottom:0.5rem; padding:0 1rem;" id="docSignature">Sarah Smith</div>
                                 <p style="font-size:0.8rem; color:#666;">Electronically Signed</p>
                             </div>
                         </div>
                     </div>
-
-                    <div style="display:flex; justify-content:center; gap:0.75rem; margin-top:1.25rem; flex-wrap:wrap;">
-                        <button class="btn btn-sm btn-ghost" onclick="openSignatureModal()"><i class="fas fa-pen-nib"></i> Draw Signature</button>
-                        <button class="btn btn-primary btn-sm" onclick="saveConsultationDocument()"><i class="fas fa-save"></i> Save &amp; Send</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- SIGNATURE MODAL -->
-    <div id="signatureModal" class="modal-overlay hidden">
-        <div class="modal-content" style="max-width: 520px;">
-            <div class="card-header" style="background:var(--em-blue); color:white; border:none;">
-                <span>Digital Signature</span>
-                <button class="btn btn-sm btn-primary" onclick="closeSignatureModal()"><i class="fas fa-times"></i></button>
-            </div>
-            <div class="modal-body" style="display:block;">
-                <p style="font-size:0.85rem; color:var(--em-text-muted); margin-bottom:1rem;">Draw your signature below using your mouse, finger, or stylus. It will be placed on all generated documents.</p>
-                <div style="text-align:center;">
-                    <canvas id="signaturePad" class="sig-canvas" width="480" height="200"></canvas>
-                </div>
-                <div style="display:flex; justify-content:center; gap:0.75rem; margin-top:1rem; flex-wrap:wrap;">
-                    <button class="btn btn-ghost btn-sm" onclick="clearSignature()"><i class="fas fa-eraser"></i> Clear</button>
-                    <button class="btn btn-primary btn-sm" onclick="saveSignature()"><i class="fas fa-check"></i> Use Signature</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- VIEW DOCUMENT MODAL -->
-    <div id="viewDocModal" class="modal-overlay hidden">
-        <div class="modal-content" style="max-width: 700px;">
-            <div class="card-header" style="background:var(--em-blue); color:white; border:none;">
-                <span id="viewDocModalTitle">Document</span>
-                <button class="btn btn-sm btn-primary" onclick="closeViewDoc()"><i class="fas fa-times"></i></button>
-            </div>
-            <div class="modal-body" style="display:block;">
-                <div style="white-space:pre-wrap; font-family:'Times New Roman', serif; font-size:1rem; line-height:1.6; border:1px solid var(--em-border); border-radius:8px; padding:1.5rem; background:white;" id="viewDocContent"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- DOCUMENT TEMPLATE EDITOR MODAL -->
-    <div id="templateModal" class="modal-overlay hidden">
-        <div class="modal-content" style="max-width:1100px;">
-            <div class="card-header" style="background:var(--em-blue); color:white; border:none;">
-                <span id="templateModalTitle">Edit template</span>
-                <button class="btn btn-sm btn-primary" onclick="closeTemplateEditor()"><i class="fas fa-times"></i></button>
-            </div>
-            <div class="modal-body" style="display:block;">
-                <div style="display:grid; grid-template-columns:1.15fr 1fr; gap:1.25rem; align-items:start;">
-                    <div>
-                        <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:0.75rem; margin-bottom:0.75rem;">
-                            <div>
-                                <label class="nav-label" style="padding:0; display:block; margin-bottom:0.25rem;">Template name</label>
-                                <input id="tplName" placeholder="e.g. Sick note - 3 days" style="width:100%; padding:0.6rem; border:1px solid var(--em-border); border-radius:6px; font-size:0.9rem;">
-                            </div>
-                            <div>
-                                <label class="nav-label" style="padding:0; display:block; margin-bottom:0.25rem;">Document heading</label>
-                                <input id="tplHeading" placeholder="MEDICAL CERTIFICATE" style="width:100%; padding:0.6rem; border:1px solid var(--em-border); border-radius:6px; font-size:0.9rem; text-transform:uppercase;">
-                            </div>
-                        </div>
-                        <div style="margin-bottom:0.75rem;">
-                            <label class="nav-label" style="padding:0; display:block; margin-bottom:0.25rem;">Document type</label>
-                            <input id="tplType" list="tplTypeOptions" placeholder="Sick Note" style="width:100%; padding:0.6rem; border:1px solid var(--em-border); border-radius:6px; font-size:0.9rem;">
-                            <datalist id="tplTypeOptions">
-                                <option value="Sick Note"></option>
-                                <option value="Prescription"></option>
-                                <option value="Referral Letter"></option>
-                                <option value="Clinical Note"></option>
-                                <option value="Patient Letter"></option>
-                            </datalist>
-                        </div>
-                        <label class="nav-label" style="padding:0; display:block; margin-bottom:0.25rem;">Template body <span style="font-weight:400; color:var(--em-text-muted);">- click a field below to insert it where the cursor is</span></label>
-                        <textarea id="tplBody" rows="16" spellcheck="true" oninput="updateTemplatePreview()" style="width:100%; padding:0.75rem; border:1px solid var(--em-border); border-radius:6px; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:0.82rem; line-height:1.5;"></textarea>
-                        <div id="templateTokenPalette" style="display:flex; flex-wrap:wrap; gap:0.35rem; margin-top:0.6rem;"></div>
-                    </div>
-                    <div>
-                        <label class="nav-label" style="padding:0; display:block; margin-bottom:0.25rem;">Preview with sample patient</label>
-                        <div id="templatePreview" style="white-space:pre-wrap; font-family:'Times New Roman', serif; font-size:0.9rem; line-height:1.55; background:white; border:1px solid var(--em-border); border-radius:6px; padding:1.25rem; min-height:360px; max-height:520px; overflow:auto;"></div>
-                        <p style="font-size:0.75rem; color:var(--em-text-muted); margin-top:0.5rem;">Fields you have not filled in stay visible as <code>{{field}}</code> so nothing is silently dropped.</p>
-                    </div>
-                </div>
-                <div style="display:flex; justify-content:space-between; gap:0.75rem; margin-top:1.25rem; flex-wrap:wrap;">
-                    <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                        <button class="btn btn-ghost btn-sm" id="tplResetBtn" onclick="resetTemplateToDefault()"><i class="fas fa-rotate-left"></i> Reset to default</button>
-                        <button class="btn btn-ghost btn-sm" id="tplDeleteBtn" onclick="deleteEditingTemplate()"><i class="fas fa-trash"></i> Delete</button>
-                    </div>
-                    <div style="display:flex; gap:0.5rem;">
-                        <button class="btn btn-ghost btn-sm" onclick="closeTemplateEditor()">Cancel</button>
-                        <button class="btn btn-primary btn-sm" onclick="saveTemplateEditor()"><i class="fas fa-save"></i> Save template</button>
-                    </div>
+                    
+                    <button class="btn btn-primary" style="position:absolute; bottom:1rem; right:1rem;" onclick="saveConsultationDocument()">
+                        <i class="fas fa-save"></i> Save & Send
+                    </button>
                 </div>
             </div>
         </div>
@@ -672,7 +480,7 @@
             if (!authToken) { document.getElementById('splashScreen').classList.add('hidden'); window.location.href = 'login.html'; return; }
             try {
                 const user = await apiCall('/api/auth/me');
-                if (user.role !== 'DOCTOR') { document.getElementById('splashScreen').classList.add('hidden'); window.location.href = 'login.html'; return; }
+                if (user.role !== 'DOCTOR') { document.getElementById('splashScreen').classList.add('hidden'); window.location.href = 'index.html'; return; }
                 document.getElementById('displayDocName').textContent = user.name;
                 document.getElementById('splashScreen').classList.add('hidden');
                 await loadProfile();
@@ -802,151 +610,66 @@
             document.getElementById('toolsModal').classList.add('hidden');
         }
 
-        async function acceptAppointment(id) {
-            try {
-                notify('Accepting appointment...', 'info');
-                await apiCall('/api/appointments/' + id + '/accept', { method: 'POST' });
-                notify('Appointment accepted', 'success');
-                loadStats();
-            } catch (e) {
-                notify('Failed to accept: ' + e.message, 'error');
+        async function generateDocument(type) {
+            const context = document.getElementById('scribeContext').value;
+            const appt = currentAppointments.find(a => a.id === activeAppointmentId);
+            const patientName = appt ? appt.patient_name : "[Patient Name]";
+            
+            // Get doctor profile details for credentials
+            const profile = await apiCall('/api/profile/doctor');
+            document.getElementById('docSpecialty').textContent = profile.specialty || "Medical Practitioner";
+            document.getElementById('docHpcsa').textContent = profile.hpcsa_number || "Verified";
+            document.getElementById('docPr').textContent = profile.practice_number || "Registered";
+            
+            notify(`Generating ${type}...`, 'info');
+            
+            let content = "";
+            const today = new Date().toLocaleDateString('en-ZA');
+            document.getElementById('docTitle').textContent = type;
+
+            if (type === 'Sick Note') {
+                content = `TO WHOM IT MAY CONCERN,\n\nThis is to certify that I have examined ${patientName} on ${today}.\n\nBased on my clinical findings, it is my professional opinion that the patient is unfit for work/school duties from ${today} to ${new Date(Date.now() + 172800000).toLocaleDateString('en-ZA')} inclusive.\n\nThe patient is expected to be fit to resume duties on ${new Date(Date.now() + 259200000).toLocaleDateString('en-ZA')}.\n\nNature of illness: Medical Condition (Consultation Confidentiality Maintained).\n\nClinical Context: ${context}\n\n---\nPractice Contact (Dr. Sam): 072 973 4610 | Doctorsonwheels@outlook.com`;
+            } else if (type === 'Prescription') {
+                content = `PATIENT: ${patientName}\nDATE: ${today}\n\nRx\n\n1. Medication A (e.g. Amoxicillin 500mg)\n   Sig: 1 tab PO TID x 5 days\n   Mitte: 15 tabs\n\n2. Medication B (e.g. Paracetamol 500mg)\n   Sig: 2 tabs PO QID PRN for pain\n   Mitte: 20 tabs\n\nRefills: 0\n\nNotes: ${context}\n\n---
+Practice Contact (Dr. Sam): 072 973 4610 | Doctorsonwheels@outlook.com`;
+            } else if (type === 'Referral Letter') {
+                content = `RE: REFERRAL FOR ${patientName.toUpperCase()}\n\nDear Colleague,\n\nI am referring this patient to your specialized care for further evaluation and management.\n\nSummary of Findings:\n- Patient presented with symptoms as described in the consultation.\n- Initial assessment suggests specialized intervention may be required.\n\nContext & Notes: ${context}\n\nThank you for your assistance in the ongoing care of this patient.\n\n---
+Practice Contact (Dr. Sam): 072 973 4610 | Doctorsonwheels@outlook.com`;
             }
+
+            document.getElementById('documentContent').textContent = content;
+            document.getElementById('documentPreview').classList.remove('hidden');
         }
 
-        // ========== PRESCRIPTION MEDICATION ROWS ==========
-        function addMedRow() {
-            const list = document.getElementById('medList');
-            const row = document.createElement('div');
-            row.className = 'med-row';
-            row.style.cssText = 'display:grid; grid-template-columns:2fr 1fr 1fr 1fr 40px; gap:0.5rem; margin-bottom:0.5rem; align-items:center;';
-            row.innerHTML =
-                '<input class="med-name" style="padding:0.4rem; border:1px solid var(--em-border); border-radius:4px; font-size:0.85rem;" placeholder="Medication name">' +
-                '<input class="med-dose" style="padding:0.4rem; border:1px solid var(--em-border); border-radius:4px; font-size:0.85rem;" placeholder="Dose">' +
-                '<input class="med-freq" style="padding:0.4rem; border:1px solid var(--em-border); border-radius:4px; font-size:0.85rem;" placeholder="Frequency">' +
-                '<input class="med-qty" style="padding:0.4rem; border:1px solid var(--em-border); border-radius:4px; font-size:0.85rem;" placeholder="Qty">' +
-                '<button class="btn btn-sm btn-danger" onclick="this.closest(\'.med-row\').remove()" style="padding:0.3rem;">&times;</button>';
-            list.appendChild(row);
-        }
-
-        function addDirectMedRow() {
-            const list = document.getElementById('directMedList');
-            const row = document.createElement('div');
-            row.className = 'direct-med-row';
-            row.style.cssText = 'display:grid; grid-template-columns:2fr 1fr 1fr 1fr 40px; gap:0.4rem; margin-bottom:0.4rem; align-items:center;';
-            row.innerHTML =
-                '<input class="dmed-name" style="padding:0.4rem; border:1px solid var(--em-border); border-radius:4px; font-size:0.85rem;" placeholder="Medication name">' +
-                '<input class="dmed-dose" style="padding:0.4rem; border:1px solid var(--em-border); border-radius:4px; font-size:0.85rem;" placeholder="Dose">' +
-                '<input class="dmed-freq" style="padding:0.4rem; border:1px solid var(--em-border); border-radius:4px; font-size:0.85rem;" placeholder="Frequency">' +
-                '<input class="dmed-qty" style="padding:0.4rem; border:1px solid var(--em-border); border-radius:4px; font-size:0.85rem;" placeholder="Qty">' +
-                '<button class="btn btn-sm btn-danger" onclick="this.closest(\'.direct-med-row\').remove()" style="padding:0.2rem 0.4rem;">&times;</button>';
-            list.appendChild(row);
-        }
-
-        function showPrescriptionFields() {
-            document.getElementById('prescriptionFields').classList.remove('hidden');
-        }
-
-        function showDirectPrescriptionFields() {
-            document.getElementById('directPrescriptionFields').classList.remove('hidden');
-        }
-
-        function getMeds(elClass) {
-            const rows = document.querySelectorAll('.' + elClass);
-            const meds = [];
-            rows.forEach(function(r) {
-                const name = r.querySelector('.' + (elClass === 'med-row' ? 'med-name' : 'dmed-name'));
-                const dose = r.querySelector('.' + (elClass === 'med-row' ? 'med-dose' : 'dmed-dose'));
-                const freq = r.querySelector('.' + (elClass === 'med-row' ? 'med-freq' : 'dmed-freq'));
-                const qty = r.querySelector('.' + (elClass === 'med-row' ? 'med-qty' : 'dmed-qty'));
-                if (name && name.value.trim()) {
-                    meds.push({
-                        name: name.value.trim(),
-                        dose: dose ? dose.value.trim() : '',
-                        freq: freq ? freq.value.trim() : '',
-                        qty: qty ? qty.value.trim() : ''
-                    });
-                }
-            });
-            return meds;
-        }
-
-        async function generateDocument(typeOrId) {
-            const tpl = resolveTemplate(typeOrId);
-            if (!tpl) { notify('No document template available', 'error'); return; }
-            const type = tpl.type || 'Document';
-
-            try {
-                const context = document.getElementById('scribeContext').value;
-                const appt = currentAppointments.find(a => a.id === activeAppointmentId);
-                const patientName = appt ? appt.patient_name : '[Patient Name]';
-                const daysEl = document.getElementById('sickDays');
-
-                const profile = await apiCall('/api/profile/doctor');
-                document.getElementById('docSpecialty').textContent = profile.specialty || 'Medical Practitioner';
-                document.getElementById('docHpcsa').textContent = profile.hpcsa_number || 'Verified';
-                document.getElementById('docPr').textContent = profile.practice_number || 'Registered';
-                document.getElementById('docHeaderName').textContent = profile.name || '';
-                applySignature(profile.name);
-                document.getElementById('soapFields').classList.toggle('hidden', type !== 'Clinical Note');
-                document.getElementById('prescriptionFields').classList.toggle('hidden', type !== 'Prescription');
-
-                notify('Generating ' + tpl.name + '...', 'info');
-
-                const ctx = buildDocContext({
-                    profile: profile,
-                    patientName: patientName,
-                    context: context,
-                    days: daysEl ? daysEl.value : 2,
-                    meds: getMeds('med-row'),
-                    soapPrefix: 'soap'
-                });
-
-                lastDocTitle = type;
-                document.getElementById('docTitle').textContent = tpl.heading || tpl.name;
-                document.getElementById('docDate').textContent = ctx.date;
-                document.getElementById('documentContent').textContent = fillTemplate(tpl.body, ctx);
-                document.getElementById('documentPreview').classList.remove('hidden');
-            } catch (e) {
-                notify('Failed to generate document: ' + e.message, 'error');
-                console.error('generateDocument error:', e);
-            }
-        }
-
-        async function generateDirectDocument(typeOrId) {
-            const tpl = resolveTemplate(typeOrId);
-            if (!tpl) { notify('No document template available', 'error'); return; }
-            const type = tpl.type || 'Document';
-
+        async function generateDirectDocument(type) {
             try {
                 const context = document.getElementById('directScribeContext').value;
                 const select = document.getElementById('directPatientSelect');
-                const patientName = select.value ? select.options[select.selectedIndex].text : '[Patient Name]';
-                const daysEl = document.getElementById('directSickDays');
-
+                const patientName = select.value ? select.options[select.selectedIndex].text : "[Patient Name]";
+                
                 const profile = await apiCall('/api/profile/doctor');
-                document.getElementById('directDocSpecialty').textContent = profile.specialty || 'Medical Practitioner';
-                document.getElementById('directDocHpcsa').textContent = profile.hpcsa_number || 'Verified';
-                document.getElementById('directDocPr').textContent = profile.practice_number || 'Registered';
+                document.getElementById('directDocSpecialty').textContent = profile.specialty || "Medical Practitioner";
+                document.getElementById('directDocHpcsa').textContent = profile.hpcsa_number || "Verified";
+                document.getElementById('directDocPr').textContent = profile.practice_number || "Registered";
                 document.getElementById('directDocHeaderName').textContent = profile.name || '';
-                applySignature(profile.name);
-                document.getElementById('directSoapFields').classList.toggle('hidden', type !== 'Clinical Note');
-                document.getElementById('directPrescriptionFields').classList.toggle('hidden', type !== 'Prescription');
+                document.getElementById('directDocSignature').textContent = profile.name ? profile.name.split(' ').slice(-1)[0] : '';
+                
+                notify(`Generating ${type}...`, 'info');
+                
+                let content = "";
+                const today = new Date().toLocaleDateString('en-ZA');
+                document.getElementById('directDocTitle').textContent = type;
+                document.getElementById('directDocDate').textContent = today;
 
-                notify('Generating ' + tpl.name + '...', 'info');
+                if (type === 'Sick Note') {
+                    content = `TO WHOM IT MAY CONCERN,\n\nThis is to certify that I have examined ${patientName} on ${today}.\n\nBased on my clinical findings, it is my professional opinion that the patient is unfit for work/school duties from ${today} to ${new Date(Date.now() + 172800000).toLocaleDateString('en-ZA')} inclusive.\n\nThe patient is expected to be fit to resume duties on ${new Date(Date.now() + 259200000).toLocaleDateString('en-ZA')}.\n\nNature of illness: Medical Condition (Consultation Confidentiality Maintained).\n\nClinical Context:\n${context || 'No additional context provided.'}\n\n---\nPractice Contact (Dr. Sam): 072 973 4610 | Doctorsonwheels@outlook.com`;
+                } else if (type === 'Prescription') {
+                    content = `PATIENT: ${patientName}\nDATE: ${today}\n\nRx\n\n${context || 'No medications specified. Please use the Clinical Details field to list medications, dosages, and instructions.'}\n\n---\nPractice Contact (Dr. Sam): 072 973 4610 | Doctorsonwheels@outlook.com`;
+                } else if (type === 'Referral Letter') {
+                    content = `RE: REFERRAL FOR ${patientName.toUpperCase()}\n\nDear Colleague,\n\nI am referring this patient to your specialized care for further evaluation and management.\n\nSummary of Findings:\n${context || 'No clinical context provided. Please use the Clinical Details field to describe the patient condition and reason for referral.'}\n\nThank you for your assistance in the ongoing care of this patient.\n\n---\nPractice Contact (Dr. Sam): 072 973 4610 | Doctorsonwheels@outlook.com`;
+                }
 
-                const ctx = buildDocContext({
-                    profile: profile,
-                    patientName: patientName,
-                    context: context,
-                    days: daysEl ? daysEl.value : 2,
-                    meds: getMeds('direct-med-row'),
-                    soapPrefix: 'directSoap'
-                });
-
-                lastDocTitle = type;
-                document.getElementById('directDocTitle').textContent = tpl.heading || tpl.name;
-                document.getElementById('directDocDate').textContent = ctx.date;
-                document.getElementById('directDocumentContent').textContent = fillTemplate(tpl.body, ctx);
+                document.getElementById('directDocumentContent').textContent = content;
                 document.getElementById('directPreviewPlaceholder').classList.add('hidden');
                 document.getElementById('directDocumentPreview').classList.remove('hidden');
             } catch (e) {
@@ -971,7 +694,7 @@
 
                 document.getElementById('displayDocName').textContent = profile.name || '';
                 document.getElementById('docHeaderName').textContent = profile.name || '';
-                applySignature(profile.name);
+                document.getElementById('docSignature').textContent = profile.name ? profile.name.split(' ').slice(-1)[0] : '';
                 document.getElementById('docSpecialty').textContent = profile.specialty || 'Medical Practitioner';
                 document.getElementById('docHpcsa').textContent = profile.hpcsa_number || 'Verified';
                 document.getElementById('docPr').textContent = profile.practice_number || 'Registered';
@@ -1029,550 +752,8 @@
             setTimeout(() => t.remove(), 3000);
         }
 
-        let lastDocTitle = null;
-
-        function escapeHtml(str) {
-            return String(str || '').replace(/[&<>"']/g, function(c) {
-                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-            });
-        }
-
-        // ========== DOCUMENT TEMPLATES ==========
-        const PRACTICE = {
-            address: '136 2nd St, Randjespark, Midrand, 1685',
-            phone: '072 973 4610',
-            practiceNumber: '1339370'
-        };
-
-        const TEMPLATE_TOKENS = [
-            { key: 'patient_name', label: 'Patient name' },
-            { key: 'patient_name_upper', label: 'Patient name (CAPS)' },
-            { key: 'date', label: 'Today' },
-            { key: 'leave_days', label: 'Sick leave days' },
-            { key: 'unfit_from', label: 'Unfit from' },
-            { key: 'unfit_to', label: 'Unfit until' },
-            { key: 'fit_date', label: 'Fit to return' },
-            { key: 'doctor_name', label: 'Doctor name' },
-            { key: 'doctor_specialty', label: 'Specialty' },
-            { key: 'hpcsa', label: 'HPCSA number' },
-            { key: 'practice_number', label: 'Practice number' },
-            { key: 'practice_address', label: 'Practice address' },
-            { key: 'practice_phone', label: 'Practice phone' },
-            { key: 'practice_contact', label: 'Practice contact line' },
-            { key: 'clinical_context', label: 'Clinical details' },
-            { key: 'medications', label: 'Medication list' },
-            { key: 'soap_subjective', label: 'SOAP - Subjective' },
-            { key: 'soap_objective', label: 'SOAP - Objective' },
-            { key: 'soap_assessment', label: 'SOAP - Assessment' },
-            { key: 'soap_plan', label: 'SOAP - Plan' }
-        ];
-
-        const DEFAULT_TEMPLATES = [
-            {
-                id: 'sick-note',
-                name: 'Medical Certificate (Sick Note)',
-                type: 'Sick Note',
-                heading: 'MEDICAL CERTIFICATE',
-                builtin: true,
-                body: 'TO WHOM IT MAY CONCERN,\n\n' +
-                    'This is to certify that I examined {{patient_name}} on {{date}}.\n\n' +
-                    'In my professional opinion, {{patient_name}} is unfit for work or school duties from {{unfit_from}} to {{unfit_to}} inclusive ({{leave_days}} day(s)).\n\n' +
-                    'The patient is expected to be fit to resume duties on {{fit_date}}.\n\n' +
-                    'Nature of illness: Medical Condition (Consultation Confidentiality Maintained).\n\n' +
-                    'Clinical context:\n{{clinical_context}}\n\n' +
-                    '{{practice_contact}}'
-            },
-            {
-                id: 'prescription',
-                name: 'Prescription',
-                type: 'Prescription',
-                heading: 'PRESCRIPTION',
-                builtin: true,
-                body: 'PATIENT: {{patient_name}}\nDATE: {{date}}\n\n' +
-                    'Rx\n\n{{medications}}\n\n' +
-                    'Notes: {{clinical_context}}\n\n' +
-                    '{{practice_contact}}'
-            },
-            {
-                id: 'referral',
-                name: 'Referral Letter',
-                type: 'Referral Letter',
-                heading: 'REFERRAL LETTER',
-                builtin: true,
-                body: 'RE: REFERRAL FOR {{patient_name_upper}}\n\n' +
-                    'Dear Colleague,\n\n' +
-                    'I am referring this patient to your specialised care for further evaluation and management.\n\n' +
-                    'Summary of findings:\n{{clinical_context}}\n\n' +
-                    'Thank you for your assistance in the ongoing care of this patient.\n\n' +
-                    'Yours sincerely,\n{{doctor_name}}\n{{doctor_specialty}} | HPCSA {{hpcsa}}\n\n' +
-                    '{{practice_contact}}'
-            },
-            {
-                id: 'clinical-note',
-                name: 'Clinical Note (SOAP)',
-                type: 'Clinical Note',
-                heading: 'CLINICAL NOTE',
-                builtin: true,
-                body: 'CLINICAL NOTE\n\n' +
-                    'Patient: {{patient_name}}\nDate: {{date}}\n\n' +
-                    'SUBJECTIVE (History):\n{{soap_subjective}}\n\n' +
-                    'OBJECTIVE (Examination & Findings):\n{{soap_objective}}\n\n' +
-                    'ASSESSMENT (Diagnosis):\n{{soap_assessment}}\n\n' +
-                    'PLAN (Management & Follow-up):\n{{soap_plan}}\n\n' +
-                    '{{practice_contact}}'
-            }
-        ];
-
-        const TEMPLATES_STORAGE_KEY = 'dow_doc_templates_v1';
-        let docTemplates = [];
-        let editingTemplateId = null;
-
-        function cloneTemplates(list) { return JSON.parse(JSON.stringify(list)); }
-
-        function loadDocTemplates() {
-            try {
-                const raw = localStorage.getItem(TEMPLATES_STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length) {
-                        const valid = parsed.filter(function(t) { return t && t.id && t.body; });
-                        if (valid.length) return valid;
-                    }
-                }
-            } catch (e) { console.warn('Template load failed:', e); }
-            return cloneTemplates(DEFAULT_TEMPLATES);
-        }
-
-        function persistDocTemplates() {
-            try { localStorage.setItem(TEMPLATES_STORAGE_KEY, JSON.stringify(docTemplates)); }
-            catch (e) { notify('Templates could not be saved in this browser', 'error'); }
-        }
-
-        function templateById(id) { return docTemplates.find(function(t) { return t.id === id; }) || null; }
-        function templateForType(type) { return docTemplates.find(function(t) { return (t.type || '') === type; }) || null; }
-        function resolveTemplate(typeOrId) { return templateById(typeOrId) || templateForType(typeOrId) || docTemplates[0] || null; }
-
-        function fillTemplate(body, ctx) {
-            return String(body || '').replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, function(match, rawKey) {
-                const value = ctx[rawKey.toLowerCase()];
-                return value === undefined || value === null || value === '' ? match : String(value);
-            });
-        }
-
-        function formatMedications(meds) {
-            if (!meds || !meds.length) return 'No medication captured for this consultation.';
-            return meds.map(function(m, i) {
-                let line = (i + 1) + '. ' + m.name;
-                if (m.dose) line += ' ' + m.dose;
-                if (m.freq) line += '\n   Sig: ' + m.freq;
-                if (m.qty) line += '   Disp: ' + m.qty;
-                return line;
-            }).join('\n\n');
-        }
-
-        function readSoapFields(prefix) {
-            const read = function(id) { const el = document.getElementById(prefix + id); return el ? el.value.trim() : ''; };
-            return { subjective: read('Subjective'), objective: read('Objective'), assessment: read('Assessment'), plan: read('Plan') };
-        }
-
-        function buildDocContext(opts) {
-            const profile = opts.profile || {};
-            const today = new Date().toLocaleDateString('en-ZA');
-            const days = Math.max(1, parseInt(opts.days, 10) || 2);
-            const unfitEnd = new Date(Date.now() + days * 86400000).toLocaleDateString('en-ZA');
-            const fitDate = new Date(Date.now() + (days + 1) * 86400000).toLocaleDateString('en-ZA');
-            const practiceNumber = String(profile.practice_number || '').trim();
-            const office = practiceNumber && practiceNumber.toLowerCase() !== 'registered' ? practiceNumber : PRACTICE.practiceNumber;
-            const doctorName = profile.name || '';
-            const contact = 'Practice Contact' + (doctorName ? ' (' + doctorName + ')' : '') + ': ' + PRACTICE.phone + ' | ' + PRACTICE.address + ' | PCNS ' + office;
-            const soap = readSoapFields(opts.soapPrefix || 'soap');
-            const context = String(opts.context || '').trim() || 'Not specified.';
-            const patientName = opts.patientName || '[Patient Name]';
-            return {
-                patient_name: patientName,
-                patient_name_upper: patientName.toUpperCase(),
-                date: today,
-                leave_days: String(days),
-                unfit_from: today,
-                unfit_to: unfitEnd,
-                fit_date: fitDate,
-                doctor_name: doctorName,
-                doctor_specialty: profile.specialty || 'Medical Practitioner',
-                hpcsa: profile.hpcsa_number || 'Verified',
-                practice_number: office,
-                practice_address: PRACTICE.address,
-                practice_phone: PRACTICE.phone,
-                practice_contact: contact,
-                clinical_context: context,
-                medications: formatMedications(opts.meds || []),
-                soap_subjective: soap.subjective || context,
-                soap_objective: soap.objective || 'Clinical findings to be documented.',
-                soap_assessment: soap.assessment || 'Assessment to be documented.',
-                soap_plan: soap.plan || 'Management plan to be documented.'
-            };
-        }
-
-        function templateSummaryLine(body) {
-            const line = String(body || '').split('\n').map(function(s) { return s.trim(); }).filter(function(s) { return s && s.indexOf('{{') !== 0; })[0] || '';
-            return line.length > 110 ? line.slice(0, 107) + '...' : line;
-        }
-
-        function renderTemplates() {
-            const list = document.getElementById('templateList');
-            if (!list) return;
-            list.innerHTML = docTemplates.map(function(t) {
-                return '<div class="em-card" style="margin-bottom:0;">' +
-                    '<div class="card-body">' +
-                        '<div style="display:flex; justify-content:space-between; gap:0.5rem; align-items:start; margin-bottom:0.5rem;">' +
-                            '<span class="script-badge">' + escapeHtml(t.type || 'Custom') + '</span>' +
-                            '<span class="script-badge" style="background:transparent; color:var(--em-text-muted);">' + (t.builtin ? 'Built-in' : 'Custom') + '</span>' +
-                        '</div>' +
-                        '<h4 style="margin-bottom:0.35rem;">' + escapeHtml(t.name) + '</h4>' +
-                        '<p style="font-size:0.85rem; color:var(--em-text-muted); min-height:2.6rem; margin-bottom:0;">' + escapeHtml(templateSummaryLine(t.body)) + '</p>' +
-                        '<div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.85rem;">' +
-                            '<button class="btn btn-sm btn-primary" onclick="openTemplateEditor(\'' + t.id + '\')"><i class="fas fa-pen"></i> Edit</button>' +
-                            '<button class="btn btn-sm btn-ghost" onclick="duplicateTemplate(\'' + t.id + '\')"><i class="fas fa-copy"></i></button>' +
-                            (t.builtin
-                                ? '<button class="btn btn-sm btn-ghost" onclick="resetTemplate(\'' + t.id + '\')"><i class="fas fa-rotate-left"></i></button>'
-                                : '<button class="btn btn-sm btn-ghost" style="color:var(--em-danger); border-color:var(--em-danger);" onclick="deleteTemplate(\'' + t.id + '\')"><i class="fas fa-trash"></i></button>') +
-                        '</div>' +
-                    '</div></div>';
-            }).join('');
-        }
-
-        function renderDocButtons() {
-            const wrap = document.getElementById('directDocTypeButtons');
-            if (!wrap) return;
-            wrap.innerHTML = docTemplates.map(function(t) {
-                return '<button class="btn btn-ghost" style="justify-content:flex-start;" onclick="generateDirectDocument(\'' + t.id + '\')"><i class="fas fa-file-lines"></i> ' + escapeHtml(t.name) + '</button>';
-            }).join('') +
-            '<button class="btn btn-sm btn-ghost" style="justify-content:center; margin-top:0.25rem;" onclick="navigateTo(\'templates\')"><i class="fas fa-pen-to-square"></i> Edit templates</button>';
-        }
-
-        function renderTokenPalette() {
-            const wrap = document.getElementById('templateTokenPalette');
-            if (!wrap) return;
-            wrap.innerHTML = TEMPLATE_TOKENS.map(function(t) {
-                return '<button type="button" class="btn btn-sm btn-ghost" style="font-size:0.7rem; padding:0.2rem 0.45rem;" onclick="insertTemplateToken(\'' + t.key + '\')" title="{{' + t.key + '}}">' + escapeHtml(t.label) + '</button>';
-            }).join('');
-        }
-
-        function insertTemplateToken(key) {
-            const body = document.getElementById('tplBody');
-            if (!body) return;
-            const token = '{{' + key + '}}';
-            const start = body.selectionStart || 0;
-            const end = body.selectionEnd || start;
-            body.value = body.value.slice(0, start) + token + body.value.slice(end);
-            body.focus();
-            body.selectionStart = body.selectionEnd = start + token.length;
-            updateTemplatePreview();
-        }
-
-        function sampleTemplateContext() {
-            const today = new Date().toLocaleDateString('en-ZA');
-            const until = new Date(Date.now() + 2 * 86400000).toLocaleDateString('en-ZA');
-            const fit = new Date(Date.now() + 3 * 86400000).toLocaleDateString('en-ZA');
-            return {
-                patient_name: 'Thandi Nkosi',
-                patient_name_upper: 'THANDI NKOSI',
-                date: today,
-                leave_days: '2',
-                unfit_from: today,
-                unfit_to: until,
-                fit_date: fit,
-                doctor_name: 'Dr Samukele Luzulane',
-                doctor_specialty: 'General Practitioner',
-                hpcsa: 'MP 1234567',
-                practice_number: PRACTICE.practiceNumber,
-                practice_address: PRACTICE.address,
-                practice_phone: PRACTICE.phone,
-                practice_contact: 'Practice Contact (Dr Samukele Luzulane): ' + PRACTICE.phone + ' | ' + PRACTICE.address + ' | PCNS ' + PRACTICE.practiceNumber,
-                clinical_context: 'Sore throat, fever and body aches for three days. No red flags on examination.',
-                medications: '1. Amoxicillin 500mg\n   Sig: Three times daily   Disp: 21',
-                soap_subjective: 'Three days of sore throat, fever and body aches.',
-                soap_objective: 'Temp 38.1 C, injected pharynx, no lymphadenopathy.',
-                soap_assessment: 'Acute bacterial pharyngitis.',
-                soap_plan: 'Amoxicillin 500mg TDS for 7 days, review if no improvement in 48 hours.',
-                'clinical details': ''
-            };
-        }
-
-        function updateTemplatePreview() {
-            const preview = document.getElementById('templatePreview');
-            const body = document.getElementById('tplBody');
-            if (!preview || !body) return;
-            preview.textContent = fillTemplate(body.value || 'Your document text will appear here.', sampleTemplateContext());
-        }
-
-        function openTemplateEditor(id) {
-            const tpl = templateById(id);
-            editingTemplateId = tpl ? tpl.id : null;
-            document.getElementById('templateModalTitle').textContent = tpl ? 'Edit template' : 'New template';
-            document.getElementById('tplName').value = tpl ? tpl.name : '';
-            document.getElementById('tplHeading').value = tpl ? (tpl.heading || '') : '';
-            document.getElementById('tplType').value = tpl ? (tpl.type || '') : 'Sick Note';
-            document.getElementById('tplBody').value = tpl ? tpl.body : '';
-            document.getElementById('tplResetBtn').style.display = tpl && tpl.builtin ? '' : 'none';
-            document.getElementById('tplDeleteBtn').style.display = tpl && !tpl.builtin ? '' : 'none';
-            renderTokenPalette();
-            updateTemplatePreview();
-            document.getElementById('templateModal').classList.remove('hidden');
-        }
-
-        function closeTemplateEditor() {
-            document.getElementById('templateModal').classList.add('hidden');
-            editingTemplateId = null;
-        }
-
-        function saveTemplateEditor() {
-            const name = document.getElementById('tplName').value.trim();
-            const heading = document.getElementById('tplHeading').value.trim();
-            const type = document.getElementById('tplType').value.trim() || 'Other';
-            const body = document.getElementById('tplBody').value;
-            if (!name) { notify('Give the template a name', 'error'); return; }
-            if (!body.trim()) { notify('The template body is empty', 'error'); return; }
-            const existing = templateById(editingTemplateId);
-            if (existing) {
-                existing.name = name;
-                existing.heading = heading || name.toUpperCase();
-                existing.type = type;
-                existing.body = body;
-            } else {
-                docTemplates.push({ id: 'custom-' + Date.now(), name: name, heading: heading || name.toUpperCase(), type: type, body: body, builtin: false });
-            }
-            persistDocTemplates();
-            renderTemplates();
-            renderDocButtons();
-            closeTemplateEditor();
-            notify('Template saved', 'success');
-        }
-
-        function newTemplate() { openTemplateEditor(null); }
-
-        function duplicateTemplate(id) {
-            const tpl = templateById(id);
-            if (!tpl) return;
-            const copy = JSON.parse(JSON.stringify(tpl));
-            copy.id = 'custom-' + Date.now();
-            copy.name = tpl.name + ' (copy)';
-            copy.builtin = false;
-            docTemplates.push(copy);
-            persistDocTemplates();
-            renderTemplates();
-            renderDocButtons();
-            notify('Template duplicated', 'success');
-            openTemplateEditor(copy.id);
-        }
-
-        function resetTemplate(id) {
-            const tpl = templateById(id);
-            const original = DEFAULT_TEMPLATES.find(function(d) { return d.id === id; });
-            if (!tpl || !original) { notify('Only built-in templates can be reset', 'error'); return; }
-            tpl.name = original.name;
-            tpl.heading = original.heading;
-            tpl.type = original.type;
-            tpl.body = original.body;
-            persistDocTemplates();
-            renderTemplates();
-            renderDocButtons();
-            notify('Template reset to default', 'success');
-        }
-
-        function deleteTemplate(id) {
-            const tpl = templateById(id);
-            if (!tpl) return;
-            if (tpl.builtin) { notify('Built-in templates can only be reset', 'error'); return; }
-            if (!confirm('Delete the template "' + tpl.name + '"?')) return;
-            docTemplates = docTemplates.filter(function(t) { return t.id !== id; });
-            persistDocTemplates();
-            renderTemplates();
-            renderDocButtons();
-            notify('Template deleted', 'success');
-        }
-
-        function resetTemplateToDefault() { if (editingTemplateId) { resetTemplate(editingTemplateId); openTemplateEditor(editingTemplateId); } }
-
-        function deleteEditingTemplate() {
-            if (!editingTemplateId) return;
-            deleteTemplate(editingTemplateId);
-            closeTemplateEditor();
-        }
-
-        function exportTemplates() {
-            const blob = new Blob([JSON.stringify(docTemplates, null, 2)], { type: 'application/json' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = 'dow-document-templates.json';
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            setTimeout(function() { URL.revokeObjectURL(link.href); }, 1000);
-            notify('Templates exported', 'success');
-        }
-
-        function importTemplates(input) {
-            const file = input.files && input.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function() {
-                try {
-                    const parsed = JSON.parse(reader.result);
-                    if (!Array.isArray(parsed) || !parsed.length || !parsed.every(function(t) { return t && t.id && t.body; })) {
-                        throw new Error('This is not a templates file');
-                    }
-                    docTemplates = parsed;
-                    persistDocTemplates();
-                    renderTemplates();
-                    renderDocButtons();
-                    notify('Imported ' + parsed.length + ' templates', 'success');
-                } catch (e) {
-                    notify('Import failed: ' + e.message, 'error');
-                }
-                input.value = '';
-            };
-            reader.readAsText(file);
-        }
-
-        function applySignature(name) {
-            const sig = localStorage.getItem('dow_signature_png');
-            const img = document.getElementById('docSignature');
-            const imgDirect = document.getElementById('directDocSignature');
-            if (img) {
-                if (sig) { img.src = sig; img.style.display = 'inline-block'; }
-                else { img.style.display = 'none'; }
-            }
-            if (imgDirect) {
-                if (sig) { imgDirect.src = sig; imgDirect.style.display = 'inline-block'; }
-                else { imgDirect.style.display = 'none'; }
-            }
-            const n = document.getElementById('docSignatureName');
-            const nd = document.getElementById('directDocSignatureName');
-            if (n) n.textContent = name || '';
-            if (nd) nd.textContent = name || '';
-        }
-
-        let sigPadInited = false;
-        function initSignaturePad() {
-            const canvas = document.getElementById('signaturePad');
-            if (!canvas || sigPadInited) return;
-            sigPadInited = true;
-            const ctx = canvas.getContext('2d');
-            const dpr = window.devicePixelRatio || 1;
-            const rect = canvas.getBoundingClientRect();
-            if (rect.width === 0 || rect.height === 0) { sigPadInited = false; return; }
-            canvas.width = Math.floor(rect.width * dpr);
-            canvas.height = Math.floor(rect.height * dpr);
-            ctx.scale(dpr, dpr);
-            ctx.strokeStyle = '#1a1a1a';
-            ctx.lineWidth = 2.5;
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            let drawing = false;
-            function pos(e) {
-                const r = canvas.getBoundingClientRect();
-                const pt = (e.touches && e.touches[0]) || e;
-                return { x: pt.clientX - r.left, y: pt.clientY - r.top };
-            }
-            function down(e) { e.preventDefault(); drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
-            function move(e) { if (!drawing) return; e.preventDefault(); const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }
-            function up() { drawing = false; ctx.beginPath(); }
-            canvas.addEventListener('mousedown', down);
-            canvas.addEventListener('mousemove', move);
-            window.addEventListener('mouseup', up);
-            canvas.addEventListener('touchstart', down, { passive: false });
-            canvas.addEventListener('touchmove', move, { passive: false });
-            canvas.addEventListener('touchend', up);
-        }
-
-        function openSignatureModal() {
-            document.getElementById('signatureModal').classList.remove('hidden');
-            setTimeout(initSignaturePad, 60);
-        }
-
-        function closeSignatureModal() { document.getElementById('signatureModal').classList.add('hidden'); }
-
-        function clearSignature() {
-            const canvas = document.getElementById('signaturePad');
-            const ctx = canvas.getContext('2d');
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-
-        function saveSignature() {
-            const canvas = document.getElementById('signaturePad');
-            const ctx = canvas.getContext('2d');
-            let hasInk = false;
-            try {
-                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                for (let i = 3; i < imgData.data.length; i += 4) {
-                    if (imgData.data[i] > 0) { hasInk = true; break; }
-                }
-            } catch (e) { hasInk = true; }
-            if (!hasInk) { notify('Please draw a signature first', 'error'); return; }
-            const sig = canvas.toDataURL('image/png');
-            localStorage.setItem('dow_signature_png', sig);
-            const name = document.getElementById('docHeaderName').textContent || document.getElementById('directDocHeaderName').textContent || '';
-            applySignature(name);
-            closeSignatureModal();
-            notify('Signature saved', 'success');
-            apiCall('/api/profile/doctor/signature', { method: 'PUT', body: JSON.stringify({ signature: sig }) }).catch(() => {});
-        }
-
-        let savedDocsItems = [];
-        async function loadSavedDocs(type) {
-            document.querySelectorAll('.doc-tab').forEach(function(b) {
-                const active = (b.dataset.type || '') === (type || '');
-                b.classList.toggle('btn-primary', active);
-                b.classList.toggle('btn-ghost', !active);
-                b.classList.toggle('active', active);
-            });
-            const container = document.getElementById('savedDocsList');
-            if (!container) return;
-            container.innerHTML = '<div style="padding:2rem; text-align:center; color:var(--em-text-muted);">Loading...</div>';
-            try {
-                const query = type ? '?type=' + encodeURIComponent(type) : '';
-                const records = await apiCall('/api/records' + query);
-                let pres = [];
-                if (!type || type === 'Prescription') {
-                    try { pres = await apiCall('/api/prescriptions'); } catch (e) {}
-                }
-                const recordItems = records.map(function(r) {
-                    return { type: r.type || 'Record', title: r.title || r.type || 'Record', date: r.created_at || Date.now(), summary: r.summary || '' };
-                });
-                const presItems = pres.map(function(p) {
-                    return { type: 'Prescription', title: 'Prescription', date: p.created_at || Date.now(), summary: p.instructions || '' };
-                });
-                const items = recordItems.concat(presItems);
-                items.sort(function(a, b) { return new Date(b.date) - new Date(a.date); });
-                savedDocsItems = items;
-                if (!items.length) { container.innerHTML = '<div style="padding:2rem; text-align:center; color:var(--em-text-muted);">No saved documents found.</div>'; return; }
-                container.innerHTML = items.map(function(d, i) {
-                    return '<div style="border:1px solid var(--em-border); border-radius:8px; padding:1rem 1.25rem; margin-bottom:0.75rem; display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">' +
-                        '<div style="flex:1; min-width:200px;">' +
-                            '<div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.25rem; flex-wrap:wrap;"><span class="script-badge">' + escapeHtml(d.type) + '</span><strong>' + escapeHtml(d.title) + '</strong></div>' +
-                            '<p style="font-size:0.8rem; color:var(--em-text-muted); margin:0;">' + new Date(d.date).toLocaleDateString('en-ZA') + '</p>' +
-                            '<p style="font-size:0.85rem; margin:0.5rem 0 0; white-space:pre-wrap; max-height:4rem; overflow:hidden;">' + escapeHtml(d.summary.slice(0, 280)) + '</p>' +
-                        '</div>' +
-                        '<button class="btn btn-sm btn-ghost" onclick="viewSavedDoc(' + i + ')"><i class="fas fa-eye"></i> View</button>' +
-                    '</div>';
-                }).join('');
-            } catch (e) {
-                container.innerHTML = '<div style="padding:2rem; text-align:center; color:var(--em-danger);">Failed to load documents: ' + escapeHtml(e.message) + '</div>';
-            }
-        }
-
-        function viewSavedDoc(i) {
-            const d = savedDocsItems[i];
-            if (!d) return;
-            document.getElementById('viewDocModalTitle').textContent = (d.type || 'Document') + ' - ' + (d.title || '');
-            document.getElementById('viewDocContent').textContent = d.summary || '';
-            document.getElementById('viewDocModal').classList.remove('hidden');
-        }
-
-        function closeViewDoc() { document.getElementById('viewDocModal').classList.add('hidden'); }
-
         async function saveConsultationDocument() {
-            const type = lastDocTitle || document.getElementById('docTitle').textContent;
+            const type = document.getElementById('docTitle').textContent;
             const content = document.getElementById('documentContent').textContent;
             const appt = currentAppointments.find(a => a.id === activeAppointmentId);
             
@@ -1592,9 +773,7 @@
                             doctor_id: appt.doctor_id,
                             medication: 'Prescription',
                             dosage: 'As per instructions',
-                            instructions: content,
-                            type: 'Prescription',
-                            title: 'Prescription'
+                            instructions: content
                         })
                     });
                 } else {
@@ -1604,9 +783,7 @@
                             appointment_id: appt.id,
                             patient_id: appt.patient_id,
                             doctor_id: appt.doctor_id,
-                            summary: content,
-                            type: type,
-                            title: lastDocTitle || type
+                            summary: content
                         })
                     });
                 }
@@ -1624,7 +801,7 @@
                 notify('Please select a patient', 'error');
                 return;
             }
-            const type = lastDocTitle || document.getElementById('directDocTitle').textContent;
+            const type = document.getElementById('directDocTitle').textContent;
             const content = document.getElementById('directDocumentContent').textContent;
             
             try {
@@ -1640,9 +817,7 @@
                             doctor_id: profile.id,
                             medication: 'Prescription',
                             dosage: 'As per instructions',
-                            instructions: content,
-                            type: 'Prescription',
-                            title: 'Prescription'
+                            instructions: content
                         })
                     });
                 } else {
@@ -1652,9 +827,7 @@
                             appointment_id: null,
                             patient_id: Number(patientId),
                             doctor_id: profile.id,
-                            summary: content,
-                            type: type,
-                            title: lastDocTitle || type
+                            summary: content
                         })
                     });
                 }
@@ -1693,7 +866,7 @@
                 return;
             }
             const patientName = select.options[select.selectedIndex].text;
-            const type = lastDocTitle || document.getElementById('directDocTitle').textContent;
+            const type = document.getElementById('directDocTitle').textContent;
             const content = document.getElementById('directDocumentContent').textContent;
             if (!content) {
                 notify('Generate a document first', 'error');
@@ -1757,9 +930,7 @@
             document.querySelector(`[data-target="${t}"]`)?.classList.add('active');
             if (t === 'scripts') loadScripts();
             if (t === 'patients') loadPatients();
-            if (t === 'make-notes') { populatePatientDropdown(); renderDocButtons(); }
-            if (t === 'templates') renderTemplates();
-            if (t === 'records') loadSavedDocs('');
+            if (t === 'make-notes') populatePatientDropdown();
             if (window.innerWidth <= 768) closeMobileMenu();
         }
 
@@ -1788,10 +959,6 @@
         });
 
         document.querySelectorAll('.nav-item[data-target]').forEach(i => i.onclick = () => navigateTo(i.dataset.target));
-
-        docTemplates = loadDocTemplates();
-        renderTemplates();
-        renderDocButtons();
 
         init();
     </script>

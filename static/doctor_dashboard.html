@@ -44,9 +44,9 @@
 
         .nav-section { padding: 1rem 0; flex: 1; overflow-y: auto; }
         .nav-label { padding: 1rem 1.5rem 0.5rem; font-size: 0.7rem; font-weight: 800; color: var(--em-text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
-        .nav-item { padding: 0.75rem 1.5rem; display: flex; align-items: center; gap: 0.75rem; color: var(--em-text-main); cursor: pointer; font-weight: 500; font-size: 0.9rem; transition: 0.2s; }
+        .nav-item { padding: 0.6rem 1rem; margin: 0.25rem 0.75rem; border-radius: 8px; display: flex; align-items: center; gap: 0.75rem; color: var(--em-text-main); cursor: pointer; font-weight: 500; font-size: 0.9rem; transition: 0.2s; }
         .nav-item:hover { background: var(--em-light-blue); color: var(--em-blue); }
-        .nav-item.active { background: var(--em-blue); color: white; }
+        .nav-item.active { background: var(--em-blue); color: white; border-radius: 999px; }
         .nav-item i { width: 20px; text-align: center; font-size: 1rem; }
 
         /* Main Content */
@@ -97,9 +97,14 @@
         /* Mobile */
         .hamburger { display: none; align-items: center; justify-content: center; width: 40px; height: 40px; border: none; background: transparent; color: var(--em-text-main); font-size: 1.4rem; cursor: pointer; border-radius: 8px; }
         .hamburger:hover { background: var(--em-light-blue); color: var(--em-blue); }
-        .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); z-index: 800; }
+        .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); z-index: 950; }
         .sidebar-overlay.active { display: block; }
-        @media (max-width: 768px) {
+        @media (max-width: 1024px) {
+            .sidebar { display: none; }
+            .sidebar.mobile-open { display: flex !important; }
+            .main-stage { margin-left: 0; }
+            .hamburger { display: flex !important; }
+        }
             .sidebar { display: none; }
             .sidebar.mobile-open { display: flex !important; transform: translateX(0) !important; }
             .main-stage { margin-left: 0; }
@@ -139,6 +144,7 @@
             <div class="sidebar-brand">
                 <i class="fas fa-notes-medical"></i>
                 <h1>Doctors on Wheels</h1>
+                <button class="sidebar-close" onclick="closeMobileMenu()" aria-label="Close menu" style="margin-left:auto;background:none;border:none;font-size:1.4rem;cursor:pointer;">&times;</button>
             </div>
             <nav class="nav-section">
                 <div class="nav-label">EM Guidance</div>
@@ -163,15 +169,20 @@
         <main class="main-stage">
             <header class="header">
                 <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Toggle menu"><i class="fas fa-bars"></i></button>
+                <div class="header-brand" style="display:flex;align-items:center;gap:0.5rem;font-weight:700;color:var(--em-blue);"><i class="fas fa-notes-medical"></i> Doctors on Wheels</div>
                 <div class="search-bar">
                     <i class="fas fa-search"></i>
                     <input type="text" placeholder="Find guidance, drugs, or patient files...">
                 </div>
                 <div style="display:flex; align-items:center; gap:1.5rem;">
-                    <div style="font-weight:700; color:var(--em-blue); font-size:0.85rem;" id="sttBalance">0.00 STT</div>
-                    <div style="text-align:right;">
-                        <div style="font-weight:600; font-size:0.85rem;" id="displayDocName">Dr. Sarah Smith</div>
-                        <div style="font-size:0.7rem; color:var(--em-text-muted);">Verified Provider</div>
+                    <div style="font-weight:700; color:var(--em-blue); font-size:0.85rem;" id="sttBalance" title="Available STT token balance">0.00 STT</div>
+                    <div style="display:flex;align-items:center;gap:0.5rem;">
+                        <div style="width:32px;height:32px;border-radius:50%;background:var(--em-blue);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;">DS</div>
+                        <div style="text-align:right;">
+                            <div style="font-weight:600; font-size:0.85rem;" id="displayDocName">Dr. Sarah Smith</div>
+                            <div style="font-size:0.7rem; color:var(--em-text-muted);">Verified Provider</div>
+                        </div>
+                        <i class="fas fa-chevron-down" style="font-size:0.7rem;color:var(--em-text-muted);"></i>
                     </div>
                 </div>
             </header>

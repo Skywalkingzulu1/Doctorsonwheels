@@ -122,7 +122,7 @@
             position: relative; min-height: 100vh;
             background: linear-gradient(135deg, var(--primary-darker) 0%, var(--primary-dark) 40%, var(--primary) 100%);
             display: flex; align-items: center; justify-content: center;
-            padding: 8rem 2rem 5rem; overflow: hidden;
+            padding: 6rem 2rem 3rem; overflow: hidden;
         }
         .hero-blob {
             position: absolute; width: 600px; height: 600px; border-radius: 50%;
@@ -166,8 +166,9 @@
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
             background-clip: text;
         }
+        .hero h1 .hero-healthcare { color: #ffffff; }
         .hero-sub {
-            font-size: clamp(1rem, 2vw, 1.25rem); color: rgba(255,255,255,0.7);
+            font-size: clamp(1rem, 2vw, 1.25rem); color: #e2e8f0;
             max-width: 600px; margin: 0 auto 2.5rem; line-height: 1.7;
             animation: fadeInUp 0.8s ease 0.3s both;
         }
@@ -191,8 +192,8 @@
             display: flex; align-items: center; justify-content: center; gap: 2rem;
             margin-top: 3.5rem; animation: fadeInUp 0.8s ease 0.6s both;
         }
-        .hero-trust-item { display: flex; align-items: center; gap: 0.5rem; color: rgba(255,255,255,0.5); font-size: 0.8rem; }
-        .hero-trust-item i { color: rgba(54,179,126,0.7); }
+        .hero-trust-item { display: flex; align-items: center; gap: 0.5rem; color: #e2e8f0; font-size: 0.8rem; }
+        .hero-trust-item i { color: #5ce0a0; }
         @keyframes fadeInUp {
             from { opacity: 0; transform: translateY(24px); }
             to { opacity: 1; transform: translateY(0); }
@@ -271,6 +272,7 @@
         .feature-icon.teal { background: #e6fcff; color: var(--secondary); }
         .feature-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
         .feature-card p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; }
+        .feature-card.core { border: 2px solid var(--secondary); }
 
         /* ===== HOW IT WORKS ===== */
         .how-section { background: var(--white); }
@@ -357,7 +359,7 @@
         }
         .footer-inner {
             max-width: 1100px; margin: 0 auto;
-            display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 2rem;
+            display: grid; grid-template-columns: 1.8fr repeat(4, 1fr); gap: 2rem;
         }
         .footer-brand h3 { color: var(--white); font-size: 1.2rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
         .footer-brand p { font-size: 0.85rem; line-height: 1.6; }
@@ -379,7 +381,7 @@
         }
 
         /* ===== REVEAL ANIMATION ===== */
-        .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+        .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.4s ease, transform 0.4s ease; }
         .reveal.visible { opacity: 1; transform: translateY(0); }
         .reveal-delay-1 { transition-delay: 0.1s; }
         .reveal-delay-2 { transition-delay: 0.2s; }
@@ -464,7 +466,7 @@
         <div class="hero-badge">
             <span class="dot"></span> Available across South Africa
         </div>
-        <h1>Healthcare,<br><span class="gradient-text">On Your Terms</span></h1>
+        <h1><span class="hero-healthcare">Healthcare,</span><br><span class="gradient-text">On Your Terms</span></h1>
         <p class="hero-sub">Connect with verified doctors instantly — via secure video, chat, or in-person home visits. No waiting rooms. No travel. Just care.</p>
         <div class="hero-actions">
             <a href="patient_dashboard.html" class="btn btn-hero-primary"><i class="fas fa-user-md"></i> Find a Doctor</a>
@@ -492,7 +494,7 @@
         <div class="stat-card reveal reveal-delay-1">
             <div class="stat-icon green"><i class="fas fa-user-doctor"></i></div>
             <div class="stat-value" data-target="2">0</div>
-            <div class="stat-label">Verified Doctors</div>
+            <div class="stat-label">Verified Doctor</div>
         </div>
         <div class="stat-card reveal reveal-delay-2">
             <div class="stat-icon teal"><i class="fas fa-clipboard-check"></i></div>
@@ -515,14 +517,14 @@
         <p class="section-subtitle">From video consultations to digital prescriptions — built for the way South Africa lives and works.</p>
     </div>
     <div class="features-grid">
-        <div class="feature-card reveal">
-            <div class="feature-icon blue"><i class="fas fa-video"></i></div>
-            <h3>Video Consultations</h3>
+<div class="feature-card core reveal"><img src="img/video.jpeg" alt="" style="width:100%;border-radius:8px;margin-bottom:0.5rem;">
+                        <div class="feature-icon blue"><i class="fas fa-video"></i></div>
+                        <h3>Video Consultations</h3>
             <p>Connect face-to-face with doctors from the comfort of your home. Secure, private, and HD quality.</p>
         </div>
-        <div class="feature-card reveal reveal-delay-1">
-            <div class="feature-icon green"><i class="fas fa-house-medical"></i></div>
-            <h3>Home Visits</h3>
+<div class="feature-card core reveal reveal-delay-1"><img src="img/home.jpeg" alt="" style="width:100%;border-radius:8px;margin-bottom:0.5rem;">
+                        <div class="feature-icon green"><i class="fas fa-house-medical"></i></div>
+                        <h3>Home Visits</h3>
             <p>Need a doctor to come to you? Book a home visit and a qualified practitioner arrives at your door.</p>
         </div>
         <div class="feature-card reveal reveal-delay-2">
@@ -605,6 +607,14 @@
             <div class="team-role">Co-Founder &amp; Technology Lead</div>
             <p>Building the systems that connect patients with care. Full-stack engineer focused on reliability and scale.</p>
         </div>
+    </div>
+    <h2 class="section-title" style="margin-top:3rem;">Our Team</h2>
+    <div class="team-grid" style="max-width:1000px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
+        <div class="team-card reveal"><img src="img/tintswalo.jpeg" alt="Tintswalo Ntimande" style="width:100px;height:100px;border-radius:50%;object-fit:cover;margin:0 auto 1rem;display:block;"><h3>Tintswalo Ntimande</h3><div class="team-role">Marketing</div></div>
+        <div class="team-card reveal"><img src="img/mbongiseni.jpeg" alt="Mbongiseni Dlamini" style="width:100px;height:100px;border-radius:50%;object-fit:cover;margin:0 auto 1rem;display:block;"><h3>Mbongiseni Dlamini</h3><div class="team-role">IT</div></div>
+        <div class="team-card reveal"><img src="img/kgaugelo.jpeg" alt="Kgaugelo Letageng" style="width:100px;height:100px;border-radius:50%;object-fit:cover;margin:0 auto 1rem;display:block;"><h3>Kgaugelo Letageng</h3><div class="team-role">Admin, Clinical &amp; Dispatch</div></div>
+        <div class="team-card reveal"><img src="img/kateko.jpeg" alt="Kateko Sithole" style="width:100px;height:100px;border-radius:50%;object-fit:cover;margin:0 auto 1rem;display:block;"><h3>Kateko Sithole</h3><div class="team-role">Admin</div></div>
+        <div class="team-card reveal"><img src="img/belinda.jpeg" alt="Belinda Seloane" style="width:100px;height:100px;border-radius:50%;object-fit:cover;margin:0 auto 1rem;display:block;"><h3>Belinda Seloane</h3><div class="team-role">IT</div></div>
     </div>
 </section>
 
