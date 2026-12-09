@@ -99,19 +99,19 @@
         .hamburger:hover { background: var(--em-light-blue); color: var(--em-blue); }
         .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); z-index: 950; }
         .sidebar-overlay.active { display: block; }
+        /* Fixed sidebar on wide screens; drawer with a hamburger below 1024px. */
+        .header-brand { display: none; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--em-blue); }
+        .sidebar-close { display: none; }
         @media (max-width: 1024px) {
             .sidebar { display: none; }
             .sidebar.mobile-open { display: flex !important; }
             .main-stage { margin-left: 0; }
-            .hamburger { display: flex !important; }
-        }
-            .sidebar { display: none; }
-            .sidebar.mobile-open { display: flex !important; transform: translateX(0) !important; }
-            .main-stage { margin-left: 0; }
             .header { padding: 0 1rem; }
             .hamburger { display: flex !important; }
-.search-bar { display: none; }
-         }
+            .header-brand { display: flex !important; }
+            .search-bar { display: none; }
+            .sidebar-close { display: block; }
+        }
 
          /* Splash Screen */
          .splash-screen{position:fixed;inset:0;background:linear-gradient(135deg,var(--em-dark-blue),var(--em-blue));display:flex;align-items:center;justify-content:center;z-index:9999;transition:opacity 0.3s ease}
@@ -169,7 +169,7 @@
         <main class="main-stage">
             <header class="header">
                 <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Toggle menu"><i class="fas fa-bars"></i></button>
-                <div class="header-brand" style="display:flex;align-items:center;gap:0.5rem;font-weight:700;color:var(--em-blue);"><i class="fas fa-notes-medical"></i> Doctors on Wheels</div>
+                <div class="header-brand"><i class="fas fa-notes-medical"></i> Doctors on Wheels</div>
                 <div class="search-bar">
                     <i class="fas fa-search"></i>
                     <input type="text" placeholder="Find guidance, drugs, or patient files...">
