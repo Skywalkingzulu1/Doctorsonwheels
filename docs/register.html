@@ -179,8 +179,24 @@
                 const registered = await response.json().catch(() => ({}));
                 if (registered.requires_email_confirmation) {
                     clearDraft();
-                    alert('Account created. Check your email to confirm it, then sign in.');
-                    window.location.href = 'login.html';
+                    const errorDiv = document.getElementById('error-message');
+                    errorDiv.style.display = 'none';
+                    
+                    const successDiv = document.createElement('div');
+                    successDiv.id = 'success-message';
+                    successDiv.style.cssText = 'color: #36b37e; background: #e3fcef; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.95rem; text-align: left;';
+                    successDiv.innerHTML = `
+                        <strong><i class="fas fa-check-circle"></i> Account Created Successfully!</strong>
+                        <p style="margin: 0.5rem 0 0 0;">We've sent a confirmation email to <strong>${email}</strong>. Please check your inbox (and spam folder) and click the verification link.</p>
+                        <p style="margin: 0.5rem 0 0 0; font-size: 0.85rem; color: #6b778c;">After confirming your email, return here and <a href="login.html" style="color: var(--primary); font-weight: 600;">sign in</a> to continue.</p>
+                    `;
+                    
+                    const registerCard = document.querySelector('.register-card');
+                    const existingSuccess = document.getElementById('success-message');
+                    if (existingSuccess) existingSuccess.remove();
+                    registerCard.insertBefore(successDiv, document.getElementById('registerForm'));
+                    
+                    document.getElementById('registerForm').style.display = 'none';
                     return;
                 }
 

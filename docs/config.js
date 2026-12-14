@@ -97,10 +97,14 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
                 }
 
                 const authClient = await ensureAuthClient();
+                const redirectTo = `${window.location.origin}/auth-callback.html`;
                 const { data: signUpData, error: signUpError } = await authClient.auth.signUp({
                     email,
                     password,
-                    options: { data: { name, role } }
+                    options: { 
+                        data: { name, role },
+                        emailRedirectTo: redirectTo
+                    }
                 });
                 if (signUpError) {
                     return new Response(JSON.stringify({ detail: signUpError.message }), { status: 400, headers: { 'Content-Type': 'application/json' } });
