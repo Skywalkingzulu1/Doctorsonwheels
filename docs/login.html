@@ -115,7 +115,13 @@
                 } else if (user.role === 'DOCTOR') {
                     window.location.href = 'doctor_dashboard.html';
                 } else {
-                    window.location.href = 'patient_dashboard.html';
+                    // PATIENT: Check if onboarding is complete
+                    const needsOnboarding = !user.preferred_name || !user.dob || !user.address;
+                    if (needsOnboarding) {
+                        window.location.href = 'patient_onboarding.html';
+                    } else {
+                        window.location.href = 'patient_dashboard.html';
+                    }
                 }
             } catch (err) {
                 errorDiv.textContent = err.message;

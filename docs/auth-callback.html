@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Confirmation - Doctors on Wheels</title>
+    <script src="config.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0052cc;
+            --primary-dark: #0747a6;
+            --secondary: #00a3bf;
+            --accent: #36b37e;
+            --bg: #f4f5f7;
+            --white: #ffffff;
+            --text: #172b4d;
+            --text-light: #6b778c;
+            --error: #de350b;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .callback-card {
+            background: var(--white);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+        }
+        h1 { margin: 0 0 0.5rem 0; color: var(--primary); font-weight: 800; }
+        h1 span { color: var(--secondary); }
+        p { color: var(--text-light); margin-bottom: 2rem; font-size: 0.95rem; }
+        .spinner {
+            width: 48px; height: 48px; border: 4px solid var(--border);
+            border-top-color: var(--primary); border-radius: 50%;
+            margin: 0 auto 1.5rem; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .status { margin-top: 1rem; padding: 1rem; border-radius: 8px; display: none; }
+        .status.success { background: #e3fcef; color: var(--accent); display: block; }
+        .status.error { background: #ffebe6; color: var(--error); display: block; }
+        .btn {
+            display: inline-block; padding: 0.9rem 2rem; border: none; border-radius: 8px;
+            background: var(--primary); color: white; font-size: 1rem; font-weight: 600;
+            cursor: pointer; text-decoration: none; margin-top: 1rem;
+        }
+        .btn:hover { background: var(--primary-dark); }
+        .btn.secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+        .btn.secondary:hover { background: var(--border); }
+    </style>
+</head>
+<body>
+    <div class="callback-card">
+        <h1>Doctors on <span>Wheels</span></h1>
+        <p>Verifying your email...</p>
+        
+        <div class="spinner" id="spinner"></div>
+        
+        <div id="status" class="status"></div>
+        
+        <a href="login.html" class="btn secondary" id="loginBtn" style="display: none;">Go to Login</a>
+        <a href="patient_onboarding.html" class="btn" id="onboardBtn" style="display: none;">Complete Onboarding</a>
+    </div>
+
+    <script>
+        const API_BASE = window.API_BASE || '';
+
+        async function handleCallback() {
+            const hash = window.location.hash.substring(1);
+            const params = new URLSearchParams(hash);
+            
+            const accessToken = params.get('access_token');
+            const refreshToken = params.get('refresh_token');
+            const type = params.get('type');
+            const error = params.get('error');
+            const errorDescription = params.get('error_description');
+
+            const statusDiv = document.getElementById('status');
+            const spinner = document.getElementById('spinner');
+            const loginBtn = document.getElementById('loginBtn');
+            const onboardBtn = document.getElementById('onboardBtn');
+
+            if (error) {
+                spinner.style.display = 'none';
+                statusDiv.className = 'status error';
+                statusDiv.innerHTML = `<strong>Confirmation Failed:</strong> ${errorDescription || error}`;
+                loginBtn.style.display = 'inline-block';
+                return;
+            }
+
+            if (!accessToken || type !== 'signup') {
+                spinner.style.display = 'none';
+                statusDiv.className = 'status error';
+                statusDiv.innerHTML = '<strong>Invalid confirmation link.</strong> Please request a new confirmation email from the <a href="register.html" style="color: var(--primary);">registration page</a>.';
+                loginBtn.style.display = 'inline-block';
+                return;
+            }
+
+            try {
+                // Set the session in Supabase auth client
+                const authClient = await ensureAuthClient();
+                const { data, error: sessionError } = await authClient.auth.setSession({
+                    access_token: accessToken,
+                    refresh_token: refreshToken
+                });
+
+                if (sessionError || !data.session) {
+                    throw new Error(sessionError?.message || 'Failed to establish session');
+                }
+
+                // Get user profile to check role and onboarding status
+                const { data: userData } = await authClient.auth.getUser();
+                if (!userData?.user) {
+                    throw new Error('User not found');
+                }
+
+                const supabase = await ensureSupabaseLoaded();
+                const { data: profile } = await supabase
+                    .from('Profiles')
+                    .select('*')
+                    .eq('email', userData.user.email)
+                    .single();
+
+                if (!profile) {
+                    throw new Error('Profile not found');
+                }
+
+                // Store session
+                localStorage.setItem('token', data.session.access_token);
+                localStorage.setItem('user', JSON.stringify({
+                    id: profile.id,
+                    email: profile.email,
+                    name: profile.name,
+                    role: profile.role,
+                    credits: profile.credits
+                }));
+
+                // Clear hash from URL
+                window.history.replaceState({}, document.title, window.location.pathname);
+
+                spinner.style.display = 'none';
+                statusDiv.className = 'status success';
+                statusDiv.innerHTML = '<strong>Email Confirmed!</strong> Your account is now verified.';
+
+                if (profile.role === 'PATIENT') {
+                    // Check if onboarding is complete by looking for required fields
+                    const needsOnboarding = !profile.preferred_name || !profile.dob || !profile.address;
+                    if (needsOnboarding) {
+                        onboardBtn.style.display = 'inline-block';
+                        statusDiv.innerHTML += '<br><small>Please complete your onboarding questionnaire.</small>';
+                    } else {
+                        loginBtn.style.display = 'inline-block';
+                        statusDiv.innerHTML += '<br><small>Redirecting to dashboard...</small>';
+                        setTimeout(() => window.location.href = 'patient_dashboard.html', 1500);
+                    }
+                } else {
+                    loginBtn.style.display = 'inline-block';
+                    statusDiv.innerHTML += '<br><small>You can now sign in.</small>';
+                }
+
+            } catch (err) {
+                console.error('Callback error:', err);
+                spinner.style.display = 'none';
+                statusDiv.className = 'status error';
+                statusDiv.innerHTML = `<strong>Error:</strong> ${err.message}. Please <a href="login.html" style="color: var(--primary);">sign in</a> manually.`;
+                loginBtn.style.display = 'inline-block';
+            }
+        }
+
+        // Supabase client helpers (from config.js pattern)
+        let supabaseClient = null;
+        let authClient = null;
+        const DATA_CLIENT_OPTS = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
+
+        async function ensureSupabaseLoaded() {
+            if (window.supabase) {
+                if (!supabaseClient) {
+                    supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY, DATA_CLIENT_OPTS);
+                }
+                return supabaseClient;
+            }
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+                script.onload = () => {
+                    supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY, DATA_CLIENT_OPTS);
+                    resolve(supabaseClient);
+                };
+                script.onerror = reject;
+                document.head.appendChild(script);
+            });
+        }
+
+        async function ensureAuthClient() {
+            await ensureSupabaseLoaded();
+            if (!authClient) {
+                authClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY, {
+                    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+                });
+            }
+            return authClient;
+        }
+
+        // Run on load
+        handleCallback();
+    </script>
+</body>
+</html>
